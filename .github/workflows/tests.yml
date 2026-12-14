@@ -43,6 +43,12 @@ jobs:
           ref: ${{ github.event.repository.name == 'dnd5e-lumiere' && github.sha || 'codex/2014-rules' }}
           path: dnd5e-lumiere
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Janner3D/darsh-animations
+          ref: ${{ github.event.repository.name == 'darsh-animations' && github.sha || 'codex/2014-rules' }}
+          path: darsh-animations
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -50,7 +56,7 @@ jobs:
           cache-dependency-path: '*/package-lock.json'
       - name: Verify tested revisions
         run: |
-          for module in dnd5e-combat darsh-dnd-ui darsh-loot dnd5e-lumiere; do
+          for module in dnd5e-combat darsh-dnd-ui darsh-loot dnd5e-lumiere darsh-animations; do
             revision=$(git -C "$module" rev-parse HEAD)
             echo "- $module @ $revision" >> "$GITHUB_STEP_SUMMARY"
             if [[ "$module" == "$TRIGGER_REPO" ]]; then
@@ -84,6 +90,13 @@ jobs:
       - name: Shadows and Ambience regression
         if: ${{ !cancelled() }}
         working-directory: dnd5e-lumiere
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run lint
+      - name: Animations regression
+        if: ${{ !cancelled() }}
+        working-directory: darsh-animations
         run: |
           npm ci --no-audit --no-fund
           npm test

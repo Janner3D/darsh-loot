@@ -92,7 +92,7 @@ Core 0.305.0 shares the 2014 object interaction across Loot, doors and Combat UI
 
 [View GitHub Actions runs](https://github.com/Janner3D/darsh-loot/actions/workflows/tests.yml?query=branch%3Acodex%2F2014-rules)
 
-Every push to `codex/2014-rules` and every pull request using this workflow runs the Core, Combat UI, Loot & Trade and Shadows & Ambience suites on Ubuntu with Node 22. The triggering repository uses the event commit (the proposed merge for a pull request). The other three repositories use their latest `codex/2014-rules` commits. Check the run summary for the four exact revisions.
+Every push to `codex/2014-rules` and every pull request using this workflow runs the Core, Combat UI, Loot & Trade, Shadows & Ambience and Animations suites on Ubuntu with Node 22. The triggering repository uses the event commit (the proposed merge for a pull request). The other four repositories use their latest `codex/2014-rules` commits. Check the run summary for the five exact revisions.
 
 To repeat the checks manually, select **Tests** in GitHub Actions, choose **Run workflow** and select **codex/2014-rules**. From GitHub CLI use `gh workflow run tests.yml --repo Janner3D/darsh-loot --ref codex/2014-rules`.
 
