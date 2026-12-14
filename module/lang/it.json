@@ -248,7 +248,7 @@
         },
         "theme": {
           "label": "Tema del tesoro",
-          "hint": "Regola opzionale della casa. Il tema rende più probabili alcuni oggetti di valore e oggetti magici."
+          "hint": "Conservato per compatibilità. Non modifica i tiri del tesoro del 2014."
         },
         "rolled": {
           "label": "Già tirato",
@@ -284,6 +284,7 @@
       }
     },
     "Tables": {
+      "MagicPending": "Risolvi manualmente questi tiri per gli oggetti magici del 2014. {rolls}",
       "Folder": "Bottino — tabelle",
       "Nothing": "(niente)",
       "chest": "Forziere",
@@ -353,6 +354,10 @@
       "Gone": "Qualcun altro è arrivato prima: non è più in queste tasche."
     },
     "Necro": {
+      "Mixed": "Scegli cadaveri da animare oppure non morti di cui rinnovare il controllo. Un solo effetto per lancio.",
+      "KillRequired": "Dito della Morte rianima solo l’umanoide ucciso da questo lancio all’inizio del tuo prossimo turno.",
+      "Renewed": "Controllo di {name} rinnovato per 24 ore.",
+      "Expired": "Il controllo di {name} con Animare Morti è terminato.",
       "Hud": "Rianima il morto",
       "DialogTitle": "Rianima {name}",
       "DialogCaster": "Sotto il controllo di {name} (il token selezionato).",

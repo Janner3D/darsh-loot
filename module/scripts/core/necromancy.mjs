@@ -73,3 +73,38 @@ export function raisingLimit(spell, castLevel) {
   const level = Math.max(3, Math.min(9, Math.trunc(Number(castLevel) || 3)));
   return 1 + 2 * (level - 3);
 }
+
+
+export const CONTROL_SECONDS = 24 * 60 * 60;
+
+/** Renewal is an alternative to creating undead and starts a fresh day at the time of casting. */
+export function renewalLimit(level) {
+  return raisingLimit("animate-dead", level) + 3;
+}
+
+export function canRenew(mark, caster, now) {
+  return !!caster && mark?.spell === "animate-dead" && mark.by === caster && !mark.expired
+    && Number.isFinite(mark.until) && now < mark.until;
+}
+
+/** Remove only the owner grants made when this undead was created. Preserve unrelated permissions. */
+export function expiredControl(mark, now, ownership, ownerLevel) {
+  if ( mark?.spell !== "animate-dead" || mark.expired || !Number.isFinite(mark.until) || now < mark.until ) return null;
+  return (mark.grants ?? []).filter(id => ownership?.[id] === ownerLevel);
+}
+
+/** Only direct, applied damage to an actual target counts. Death status is rechecked separately. */
+export function lethalTarget(resolution) {
+  if ( resolution?.step !== "done" || !resolution.id || !resolution.source ) return null;
+  return resolution.log?.find(e => e.at === "applyDamage" && !e.kind && e.before?.value > 0 && e.after?.value === 0
+    && resolution.targets?.some(t => t.token === e.token && t.actor === e.actor && !t.unaffected && t.damage?.applied > 0)) ?? null;
+}
+
+/** In combat wait for the caster, even if the spell was cast outside that actor's own turn. */
+export function riseDue(job, combat, now, extra=0) {
+  if ( !job ) return false;
+  if ( !job.combat || !combat?.started ) return now >= job.time + 6;
+  if ( combat.id !== job.combat || combat.combatant?.tokenId !== job.casterId ) return false;
+  return combat.round > job.round || (combat.round === job.round && (combat.turn > job.turn
+    || (combat.turn === job.turn && extra > (job.extra ?? 0))));
+}

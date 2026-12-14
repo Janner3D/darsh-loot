@@ -295,3 +295,9 @@ export function engineSettingsWindow() {
   const register = game.modules.get(ENGINE_ID)?.api?.settings?.registerWindow;
   return (typeof register === "function") ? register : null;
 }
+
+/** Core may give a combatant a consecutive turn without advancing initiative. */
+export function engineExtraTurn(combat) {
+  const turn = combat?.getFlag?.(ENGINE_ID, "turnInARow");
+  return turn && turn.round === combat.round && turn.turn === combat.turn ? (turn.n ?? 0) : 0;
+}

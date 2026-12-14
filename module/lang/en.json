@@ -248,7 +248,7 @@
         },
         "theme": {
           "label": "Treasure theme",
-          "hint": "Optional house rule. The theme changes which valuables and magic items are most likely to appear."
+          "hint": "Saved for compatibility. This setting has no effect on 2014 treasure rolls."
         },
         "rolled": {
           "label": "Already rolled",
@@ -284,6 +284,7 @@
       }
     },
     "Tables": {
+      "MagicPending": "Resolve the following 2014 magic item rolls manually. {rolls}",
       "Folder": "Loot — tables",
       "Nothing": "(nothing)",
       "chest": "Chest",
@@ -353,6 +354,10 @@
       "Gone": "Someone else got there first: it is no longer in these pockets."
     },
     "Necro": {
+      "Mixed": "Target corpses to create undead or your controlled undead to renew them. Choose one purpose per casting.",
+      "KillRequired": "Finger of Death raises only the humanoid killed by that casting, at the start of your next turn.",
+      "Renewed": "Control of {name} renewed for 24 hours.",
+      "Expired": "Animate Dead control of {name} has expired.",
       "Hud": "Raise the dead",
       "DialogTitle": "Raise {name}",
       "DialogCaster": "Under the control of {name} (the selected token).",

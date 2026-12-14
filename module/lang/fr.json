@@ -248,7 +248,7 @@
         },
         "theme": {
           "label": "Thème du trésor",
-          "hint": "Règle maison facultative. Le thème favorise certains objets précieux et magiques."
+          "hint": "Conservé pour compatibilité. Ce réglage ne modifie pas les jets de trésor de 2014."
         },
         "rolled": {
           "label": "Déjà tiré",
@@ -284,6 +284,7 @@
       }
     },
     "Tables": {
+      "MagicPending": "Résolvez manuellement ces jets d’objets magiques de 2014. {rolls}",
       "Folder": "Butin — tables",
       "Nothing": "(rien)",
       "chest": "Coffre",
@@ -353,6 +354,10 @@
       "Gone": "Quelqu'un d'autre a été plus rapide : ce n'est plus dans ces poches."
     },
     "Necro": {
+      "Mixed": "Ciblez des cadavres à animer ou vos morts-vivants pour renouveler leur contrôle. Choisissez un seul effet par incantation.",
+      "KillRequired": "Doigt de mort relève au début de votre prochain tour uniquement l’humanoïde tué par cette incantation.",
+      "Renewed": "Contrôle de {name} renouvelé pour 24 heures.",
+      "Expired": "Le contrôle de {name} par Animation des morts a pris fin.",
       "Hud": "Relever le mort",
       "DialogTitle": "Relever {name}",
       "DialogCaster": "Sous le contrôle de {name} (le token sélectionné).",

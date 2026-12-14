@@ -14,87 +14,63 @@ export function individualRow(cr, percentile) {
   return PURSES[tier(cr)].find(([upper]) => percentile <= upper)?.[1] ?? {};
 }
 
-// The coins use legacy CR bands. Extras are original optional draws from the open system pack,
-// independent of any premium book tables. Themes are retained as GM preferences only.
 export const HOARDS = {
-  0: { coins: { cp: "6d6 * 100", sp: "3d6 * 100", gp: "2d6 * 10" }, extra: "2d6 * 10", magic: "1d4 - 2" },
-  5: { coins: { cp: "2d6 * 100", sp: "2d6 * 1000", gp: "6d6 * 100", pp: "3d6 * 10" }, extra: "3d6 * 50", magic: "1d4 - 1" },
-  11: { coins: { gp: "4d6 * 1000", pp: "5d6 * 100" }, extra: "3d6 * 250", magic: "1d6 - 1" },
-  17: { coins: { gp: "12d6 * 1000", pp: "8d6 * 1000" }, extra: "3d6 * 1000", magic: "2d4 - 2" }
+  0: { coins: { cp: "6d6 * 100", sp: "3d6 * 100", gp: "2d6 * 10" } },
+  5: { coins: { cp: "2d6 * 100", sp: "2d6 * 1000", gp: "6d6 * 100", pp: "3d6 * 10" } },
+  11: { coins: { gp: "4d6 * 1000", pp: "5d6 * 100" } },
+  17: { coins: { gp: "12d6 * 1000", pp: "8d6 * 1000" } }
 };
-export const THEMES = ["arcana", "armaments", "implements", "relics"];
-export const RARITY = {
-  0: [[70, "common"], [100, "uncommon"]],
-  5: [[60, "uncommon"], [100, "rare"]],
-  11: [[70, "rare"], [100, "veryRare"]],
-  17: [[75, "veryRare"], [100, "legendary"]]
+
+// One percentile selects both the valuables and all the magic draws.
+// Upper bounds correspond to the profiles in order, right-aligned for short rows.
+const PLANS = {
+  0: {
+    empty: 6,
+    profiles: [["Gem", 10, "2d6"], ["Art", 25, "2d4"], ["Gem", 50, "2d6"]],
+    groups: [
+      [[16, 26, 36]], [[44, 52, 60], ["A", "1d6"]], [[65, 70, 75], ["B", "1d4"]],
+      [[78, 80, 85], ["C", "1d4"]], [[92, 97], ["F", "1d4"]], [[99, 100], ["G"]]
+    ]
+  },
+  5: {
+    empty: 4,
+    profiles: [["Art", 25, "2d4"], ["Gem", 50, "3d6"], ["Gem", 100, "3d6"], ["Art", 250, "2d4"]],
+    groups: [
+      [[10, 16, 22, 28]], [[32, 36, 40, 44], ["A", "1d6"]], [[49, 54, 59, 63], ["B", "1d4"]],
+      [[66, 69, 72, 74], ["C", "1d4"]], [[76, 78, 79, 80], ["D"]], [[84, 88, 91, 94], ["F", "1d4"]],
+      [[96, 98], ["G", "1d4"]], [[99, 100], ["H"]]
+    ]
+  },
+  11: {
+    empty: 3,
+    profiles: [["Art", 250, "2d4"], ["Art", 750, "2d4"], ["Gem", 500, "3d6"], ["Gem", 1000, "3d6"]],
+    groups: [
+      [[6, 9, 12, 15]], [[19, 23, 26, 29], ["A", "1d4"], ["B", "1d6"]], [[35, 40, 45, 50], ["C", "1d6"]],
+      [[54, 58, 62, 66], ["D", "1d4"]], [[68, 70, 72, 74], ["E"]], [[76, 78, 80, 82], ["F"], ["G", "1d4"]],
+      [[85, 88, 90, 92], ["H", "1d4"]], [[94, 96, 98, 100], ["I"]]
+    ]
+  },
+  17: {
+    empty: 2,
+    profiles: [["Gem", 1000, "3d6"], ["Art", 2500, "1d10"], ["Art", 7500, "1d4"], ["Gem", 5000, "1d8"]],
+    groups: [
+      [[5, 8, 11, 14], ["C", "1d8"]], [[22, 30, 38, 46], ["D", "1d6"]], [[52, 58, 63, 68], ["E", "1d6"]],
+      [[69, 70, 71, 72], ["G", "1d4"]], [[74, 76, 78, 80], ["H", "1d4"]], [[85, 90, 95, 100], ["I", "1d4"]]
+    ]
+  }
 };
-export function rarityFor(band, roll) {
-  return RARITY[band].find(([max]) => roll <= max)?.[1] ?? RARITY[band].at(-1)[1];
-}
-export function themeFor(theme, d4) {
-  return THEMES.includes(theme) ? theme : THEMES[Math.min(Math.max(d4, 1), 4) - 1];
-}
 
-/** Valeurs des gemmes et des objets d'art du règles 2014 (tables « N GP Gemstones », « N GP Art Objects »). */
-export const GEM_VALUES = [5000, 1000, 500, 100, 50, 10];
-export const ART_VALUES = [7500, 2500, 750, 250, 25];
-
-/** Valeur d'une pièce en po. */
-const GP = { pp: 10, gp: 1, ep: 0.5, sp: 0.1, cp: 0.01 };
+export function hoardExtras(cr, percentile) {
+  const { empty, profiles, groups } = PLANS[tier(cr)];
+  if ( percentile <= empty ) return { valuable: null, magic: [] };
+  const [bounds, ...magic] = groups.find(([limits]) => percentile <= limits.at(-1));
+  const [kind, value, dice] = profiles.at(bounds.findIndex(max => percentile <= max) - bounds.length);
+  return { valuable: { kind, value, dice }, magic };
+}
 
 /** La créature a-t-elle un trésor (toute préférence, « Individuel », « Tous » ou un thème) ? */
 export function hasTreasure(preferences, type) {
   return type === "humanoid" || new Set(preferences ?? []).size > 0;
-}
-
-
-/**
- * Découpe une somme en objets de valeur, du plus précieux au moins précieux, sans dépasser la somme.
- * @param {number} gp          Somme en po.
- * @param {number[]} values    Valeurs possibles, décroissantes.
- * @returns {{ pieces: {value: number, count: number}[], rest: number }}
- */
-export function splitValue(gp, values) {
-  let rest = Math.floor(gp);
-  const pieces = [];
-  for ( const value of values ) {
-    const count = Math.floor(rest / value);
-    if ( count > 0 ) {
-      pieces.push({ value, count });
-      rest -= count * value;
-    }
-  }
-  return { pieces, rest };
-}
-
-/**
- * La forme du trésor individuel : pièces, gemmes et objets d'art.
- * Arcanes → gemmes ; Reliques → objets d'art ; les deux → moitié-moitié ; sinon (Tous, Individuel, Armement,
- * Ustensiles) → pièces. Ce qui ne fait pas une gemme ou un objet entier reste en pièces, dans la monnaie de la ligne.
- * @param {number} amount        Montant tiré, dans `denom`.
- * @param {string} denom         Monnaie de la ligne (« gp » ou « pp »).
- * @param {Iterable<string>} preferences
- * @returns {{ coins: object, gems: {value: number, count: number}[], art: {value: number, count: number}[] }}
- */
-export function shapeTreasure(amount, denom, preferences) {
-  const prefs = new Set(preferences ?? []);
-  const total = Math.floor(amount * GP[denom]);
-  let gemShare = 0;
-  let artShare = 0;
-  if ( prefs.has("arcana") && prefs.has("relics") ) { gemShare = Math.floor(total / 2); artShare = total - gemShare; }
-  else if ( prefs.has("arcana") ) gemShare = total;
-  else if ( prefs.has("relics") ) artShare = total;
-  const gems = splitValue(gemShare, GEM_VALUES);
-  const art = splitValue(artShare, ART_VALUES);
-  const leftover = (total - gemShare - artShare) + gems.rest + art.rest;
-  return { coins: toCoins(leftover, denom), gems: gems.pieces, art: art.pieces };
-}
-
-/** Une somme en po exprimée dans la monnaie de la ligne : des pp (et le reste en po), ou des po. */
-export function toCoins(gp, denom) {
-  if ( denom === "pp" ) return { pp: Math.floor(gp / 10), gp: gp % 10 };
-  return { gp };
 }
 
 /** Original pocket draws from the system's 2014 equipment pack. */

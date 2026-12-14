@@ -12,6 +12,7 @@ import { endLootSwitch } from "../module/scripts/core/end-loot.mjs";
 
 installFakeFoundry();
 const { registerTake, objectCost, spendObject } = await import("../module/scripts/runtime/take.mjs");
+const { objectInteractions, registerObjectInteractions, markSet, afterSet, markDoor, afterDoor } = await import("../module/scripts/runtime/object-interactions.mjs");
 const { registerOperations } = await import("../module/scripts/runtime/operations.mjs");
 
 describe("the rules", () => {
@@ -72,7 +73,8 @@ function fight({ looterFights=true }={}) {
   };
   const corpse = token(dead, 100), looter = token(pc, 0);
   const combatants = [{ tokenId: corpse.id, sceneId: "s" }, ...(looterFights ? [{ tokenId: looter.id, sceneId: "s" }] : [])];
-  const combat = { id: `c${++combats}`, started: true, round: 1, turn: 0, combatants };
+  const combat = { id: `c${++combats}`, started: true, round: 1, turn: 0, combatants,
+    getFlag: (scope, key) => flags[`${scope}.${key}`], setFlag: async (scope, key, value) => { flags[`${scope}.${key}`] = value; } };
   game.combats = [combat];
   game.combat = combat;
   const take = (force=false) => CONFIG.queries["darsh-loot.take"](
@@ -197,5 +199,113 @@ describe("2014 object interactions", () => {
     expect(budget.spent).toEqual(["Clerc:bonus"]);
     feat.system.source.rules = "2024";
     expect(objectCost(looter).issue).toBe("noAction");
+  });
+});
+
+describe("GM object-interaction service", () => {
+  const query = (token, op, user=alice) => CONFIG.queries["darsh-loot.objectInteraction"]({ token: token.uuid, op }, { user });
+  const active = () => {
+    const state = fight();
+    state.combat.combatant = { id: "active", token: state.looter };
+    state.pc.isOwner = true;
+    return state;
+  };
+  beforeAll(() => registerObjectInteractions());
+
+  it("serializes competing requests and keeps the payment through GM handoff and initiative edits", async () => {
+    const { combat, looter } = active();
+    expect(await objectInteractions.preview(looter)).toEqual({ ok: true, cost: "interaction" });
+    const moves = await Promise.all([query(looter, "spend"), query(looter, "spend")]);
+    expect(moves.map(r => r.cost)).toEqual(["interaction", "action"]);
+    expect(budget.spent).toEqual(["Clerc:action"]);
+    game.combat = { ...combat, turn: 2 };
+    game.combats = [game.combat];
+    expect((await query(looter, "preview")).cost).toBe("action");
+    await game.combat.setFlag("dnd5e-combat", "turnInARow", { round: 1, turn: 2, n: 1 });
+    expect((await query(looter, "preview")).cost).toBe("interaction");
+    expect(budget.spent).toHaveLength(1);
+  });
+
+  it("requires ownership, active GM authority and a legal turn, with a GM-only correction", async () => {
+    const { looter, corpse, takeOne } = active();
+    await expect(query(corpse, "spend")).rejects.toThrow("PasAToi");
+    await expect(query(looter, "reset")).rejects.toThrow("PasAToi");
+    await expect(query(looter, "force")).rejects.toThrow("Introuvable");
+    game.users.activeGM = { isSelf: false };
+    await expect(query(looter, "spend")).rejects.toThrow("MJSeul");
+    game.users.activeGM = GM;
+    game.combat.combatant.tokenId = corpse.id;
+    expect(await query(looter, "spend")).toEqual({ ok: false, issue: "notYourTurn" });
+    game.combat.combatant.tokenId = looter.id;
+    budget.issues = ["notYourTurn"];
+    expect(await query(looter, "spend")).toEqual({ ok: false, issue: "notYourTurn" });
+    budget.issues = [];
+    await query(looter, "spend");
+    await takeOne();
+    expect((await objectInteractions.reset(looter.uuid)).cost).toBe("interaction");
+    await takeOne();
+    expect(budget.spent).toEqual(["Clerc:action"]);
+  });
+
+  it("ignores failed lock attempts, counts a successful Core key use, and stays free outside combat", async () => {
+    const { looter, combat } = active();
+    const attempt = outcome => Hooks.callAll("dnd5e-combat.lockAttempt", { token: looter, method: "key", outcome });
+    attempt("failure");
+    expect((await query(looter, "preview")).cost).toBe("interaction");
+    attempt("success");
+    expect((await query(looter, "preview")).cost).toBe("action");
+    combat.started = false;
+    expect(await query(looter, "spend")).toEqual({ ok: true, cost: null });
+    expect(budget.spent).toHaveLength(0);
+  });
+
+  it("only tracks a confirmed manual set switch, excluding equipment, layout seeding and automatic summons", async () => {
+    const { looter, pc } = active();
+    const get = game.modules.get;
+    game.modules.get = id => id === "darsh-dnd-ui" ? { active: true } : get(id);
+    const weapons = { active: 0, sets: [["Item.one", null], ["Item.two", null]] };
+    pc.getFlag = () => ({ weapons });
+    const diff = changes => ({ flags: { "darsh-dnd-ui": { layout: { weapons: changes } } } });
+    for ( const change of [{ active: 0 }, { active: 1, sets: [] }, { active: 1, wield: "spell" }, { equipped: true }] ) {
+      const options = {};
+      markSet(pc, diff(change), options);
+      expect(options).toEqual({});
+    }
+    const options = {};
+    const changes = diff({ active: 1, sets: weapons.sets, wield: null });
+    markSet(pc, changes, options);
+    weapons.active = 1;
+    await afterSet(pc, changes, options, "unknown");
+    expect(objectCost(looter, true).spend).toBe("interaction");
+    await afterSet(pc, changes, options, alice.id);
+    expect(objectCost(looter, true).spend).toBe("action");
+  });
+
+  it("requires a marked, nearby, same-turn, player-initiated door update and exactly one controlled token", async () => {
+    const { looter } = active();
+    const wall = { uuid: "Wall.a", documentName: "Wall", parent: looter.parent, door: 1, ds: 0,
+      c: [100, 0, 100, 100], object: { doorControl: { getBounds: () => ({ contains: () => true }) } } };
+    CONST.WALL_DOOR_STATES = { OPEN: 1, CLOSED: 0 };
+    const changes = { ds: 1 };
+    const options = {};
+    const pointer = { x: 1, y: 1, time: Date.now() };
+    canvas.tokens = { controlled: [{ document: looter }, { document: looter }] };
+    const previous = game.user;
+    try {
+      game.user = alice;
+      markDoor(wall, changes, options, pointer);
+      expect(options).toEqual({});
+      canvas.tokens.controlled.pop();
+      markDoor(wall, changes, options, null);
+      expect(options).toEqual({});
+      markDoor(wall, changes, options, pointer);
+    } finally { game.user = previous; }
+    wall.ds = 1;
+    await afterDoor(wall, changes, {}, alice.id);
+    await afterDoor(wall, changes, options, GM.id);
+    await afterDoor({ ...wall, c: [500, 0, 500, 100] }, changes, options, alice.id);
+    expect(objectCost(looter, true).spend).toBe("interaction");
+    await afterDoor(wall, changes, options, alice.id);
+    expect(objectCost(looter, true).spend).toBe("action");
   });
 });

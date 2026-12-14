@@ -148,15 +148,16 @@ async function handleDeposit(payload, { user }) {
   const from = looter.actor;
   possibleDeposit(from, payload);
   // In combat, putting something into a chest costs what taking from it costs (core/combat-loot.mjs), forceable the same way.
-  const cost = combatCost(source, looter, user, !!payload.force);
+  let cost;
   const store = await ensureStore(source.doc);
   if ( !store ) throw new Error(loc("Refus.Introuvable"));
 
-  const put = await inTurn([from, store], () => {
+  const put = await inTurn([from, store], async () => {
+    cost = combatCost(source, looter, user, !!payload.force);
     // The turn has come: the container may be gone (a pile emptied meanwhile), the character's items read again.
     if ( !source.exists() ) throw new Error(loc("Refus.Introuvable"));
     const what = possibleDeposit(from, payload);
-    return operation({ label: loc("Deposit.Op", { who: from.name, container: source.name }), plan: [what.label],
+    const result = await operation({ label: loc("Deposit.Op", { who: from.name, container: source.name }), plan: [what.label],
       journal: !!(what.item && what.any) }, async op => {
       const out = { names: [], coins: {} };
       if ( what.item ) {
@@ -167,9 +168,10 @@ async function handleDeposit(payload, { user }) {
       if ( what.any ) out.coins = await moveCoinsNow(from, store, what.coins, { op });
       return out;
     });
+    if ( cost.spend && (result.names.length || Object.keys(result.coins).length) ) await payAction(cost, looter);
+    return result;
   });
   const any = put.names.length || Object.keys(put.coins).length;
-  if ( any && cost.spend ) await payAction(cost, looter);
   // A ground pile shows what it holds (one item: its image; several: a bag).
   if ( any && isPileRegion(source.doc.parent) ) {
     const tile = pileTile(source.doc.parent);

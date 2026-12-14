@@ -218,7 +218,7 @@
         },
         "theme": {
           "label": "Tema do tesouro",
-          "hint": "Regra da casa opcional. O tema aumenta a chance de certos objetos de valor e itens mágicos."
+          "hint": "Mantido por compatibilidade. Não afeta as rolagens de tesouro de 2014."
         },
         "rolled": {
           "label": "Já sorteado",
@@ -254,6 +254,7 @@
       }
     },
     "Tables": {
+      "MagicPending": "Resolva manualmente estas rolagens de itens mágicos de 2014. {rolls}",
       "Folder": "Saque — tabelas",
       "Nothing": "(nada)",
       "chest": "Baú",
@@ -323,6 +324,10 @@
       "Gone": "Alguém chegou primeiro: isso não está mais nesses bolsos."
     },
     "Necro": {
+      "Mixed": "Escolha cadáveres para animar ou mortos-vivos para renovar seu controle. Um efeito por conjuração.",
+      "KillRequired": "Dedo da Morte só reanima o humanoide morto por esta conjuração no início do seu próximo turno.",
+      "Renewed": "Controle de {name} renovado por 24 horas.",
+      "Expired": "O controle de {name} por Animar Mortos expirou.",
       "Hud": "Reanimar morto",
       "DialogTitle": "Reanimar {name}",
       "DialogCaster": "Sob o controle de {name} (token selecionado).",

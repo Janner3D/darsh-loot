@@ -15,7 +15,8 @@
  */
 import { MODULE_ID, loc, log } from "../shared.mjs";
 import { duringReplacement } from "./loot-mark.mjs";
-import { route } from "./router.mjs";
+import { includesToken } from "../core/combat-loot.mjs";
+import { route, routeClaim } from "./router.mjs";
 import { askGM } from "./take.mjs";
 import { operation } from "../adapter/ledger.mjs";
 import { ensureRolled } from "./treasure.mjs";
@@ -23,11 +24,17 @@ import { ensureStore } from "./containers.mjs";
 import { corpseToken, tokenDistance, transfer, lootView } from "../adapter/dnd5e.mjs";
 import { createPile, pileAt, MIXED_PILE_IMG } from "../adapter/drop.mjs";
 import { pileSpot } from "../core/drop.mjs";
-import { UNDEAD, UNDEAD_PACK, raisingLimit, SPELL_RANGE_FT, RAISING_SPELLS, canAnimate, undeadKindOf, feetToSceneUnits } from "../core/necromancy.mjs";
-import { SUMMON_ON_TARGETS_HOOK, engineIdentifier } from "../adapter/engine.mjs";
+import { CONTROL_SECONDS, canRenew, expiredControl, lethalTarget, riseDue, renewalLimit, UNDEAD, UNDEAD_PACK, raisingLimit, SPELL_RANGE_FT, RAISING_SPELLS, canAnimate, undeadKindOf, feetToSceneUnits } from "../core/necromancy.mjs";
+import { engineExtraTurn, RESOLUTION_HOOK, SUMMON_ON_TARGETS_HOOK, engineIdentifier } from "../adapter/engine.mjs";
 
 const ANIMATE_QUERY = `${MODULE_ID}.animate`;
 const FOLDER_FLAG = "undead";
+const RENEW_QUERY = `${MODULE_ID}.renewUndead`;
+const activeGM = () => game.users.activeGM?.isSelf === true;
+const time = () => game.time.worldTime;
+const resolve = uuid => uuid ? fromUuidSync(uuid, { strict: false }) : null;
+const raised = actor => actor?.getFlag?.(MODULE_ID, "raised");
+const inReach = (caster, token) => caster?.parent === token?.parent && tokenDistance(caster, token) <= feetToSceneUnits(SPELL_RANGE_FT, token.parent.grid.units);
 
 /** Corpses being raised right now, at the GM (lot 0, audit of 2026-11-26, defect 6): a second request on the same one is refused. */
 const raising = new Set();
@@ -52,6 +59,8 @@ export function requestAnimate(corpse, { kind, caster=null, spell=null }) {
 async function handleAnimate({ corpse: corpseUuid, caster: casterUuid, kind, spell=null }, { user }) {
   const corpse = fromUuidSync(corpseUuid, { strict: false });
   const caster = casterUuid ? fromUuidSync(casterUuid, { strict: false }) : null;
+  if ( spell === "finger-of-death" ) throw new Error(loc("Necro.KillRequired"));
+  if ( !user.isGM && !spell ) throw new Error(loc("Refus.PasAToi"));
   const rules = spell ? RAISING_SPELLS[spell] : null;
   if ( !corpse || !UNDEAD[kind] || (spell && !rules) ) throw new Error(loc("Refus.Introuvable"));
   if ( !raisable(corpse, spell) || (rules && !rules.kinds.includes(kind)) ) throw new Error(loc("Necro.NotRaisable"));
@@ -59,17 +68,20 @@ async function handleAnimate({ corpse: corpseUuid, caster: casterUuid, kind, spe
     if ( !caster?.actor?.testUserPermission(user, "OWNER") ) throw new Error(loc("Refus.PasAToi"));
     // Un sort nommé doit être sur la fiche du lanceur : un joueur ne choisit pas la portée de Doigt de mort sans le connaître.
     if ( spell && !caster.actor.items.some(i => engineIdentifier(i) === spell) ) throw new Error(loc("Refus.PasAToi"));
-    const rangeFt = rules ? rules.rangeFt : SPELL_RANGE_FT;
-    if ( caster.parent !== corpse.parent ) throw new Error(loc("Refus.Loin"));
-    if ( (rangeFt !== null) && (tokenDistance(caster, corpse) > feetToSceneUnits(rangeFt, corpse.parent.grid.units)) ) throw new Error(loc("Refus.Loin"));
   }
+  if ( spell && (!caster?.actor || !inReach(caster, corpse)) ) throw new Error(loc("Refus.Loin"));
+  return replaceCorpse(corpse, caster, kind, spell);
+}
+
+async function replaceCorpse(corpse, caster, kind, spell) {
+  const corpseUuid = corpse.uuid;
   const pack = game.packs.get(UNDEAD_PACK);
   if ( !pack?.index?.has(UNDEAD[kind]) ) throw new Error(loc("Necro.NeedMM"));
 
   // Two requests on the same corpse (two casters, a double click): the second used to create a second undead without a token.
   if ( raising.has(corpseUuid) ) throw new Error(loc("Necro.Busy"));
   raising.add(corpseUuid);
-  try { return await duringReplacement(corpse, () => raise({ corpse, caster, kind, pack })); }
+  try { return await duringReplacement(corpse, () => raise({ corpse, caster, kind, pack, spell })); }
   finally { raising.delete(corpseUuid); }
 }
 
@@ -78,14 +90,14 @@ async function handleAnimate({ corpse: corpseUuid, caster: casterUuid, kind, spe
  * write that fails takes them back and the corpse is still there — before, the corpse was deleted first and a failure left
  * neither corpse nor undead. Belongings already dropped stay in their pile at the feet of the corpse (the trace says so).
  */
-async function raise({ corpse, caster, kind, pack }) {
+async function raise({ corpse, caster, kind, pack, spell }) {
   const place = { x: corpse._source.x, y: corpse._source.y, elevation: corpse._source.elevation, level: corpse._source.level };
   const disposition = caster?.disposition ?? CONST.TOKEN_DISPOSITIONS.FRIENDLY;
   const scene = corpse.parent;
   const corpseName = corpse.name;
   const { undead, token, remains } = await operation({ label: loc("Op.Raise", { corpse: corpseName }),
     plan: [loc("Op.RaisePlan", { corpse: corpseName, scene: scene.name ?? "" })] }, async op => {
-    const undead = await createUndead(pack, kind, corpse, caster);
+    const undead = await createUndead(pack, kind, corpse, caster, spell);
     op.did(loc("Op.Step.Created", { what: undead.name }), () => undead.delete());
     const tokenData = (await undead.getTokenDocument({ ...place, actorLink: true, disposition })).toObject();
     const [token] = await scene.createEmbeddedDocuments("Token", [tokenData]);
@@ -137,7 +149,7 @@ async function undeadFolder() {
 }
 
 /** L'acteur du mort-vivant : copie du SRD 2014, au nom du mort, propriété des joueurs du lanceur. */
-async function createUndead(pack, kind, corpse, caster) {
+async function createUndead(pack, kind, corpse, caster, spell) {
   const folder = await undeadFolder();
   const owners = caster?.actor
     ? game.users.filter(u => !u.isGM && caster.actor.testUserPermission(u, "OWNER")).map(u => u.id) : [];
@@ -152,8 +164,13 @@ async function createUndead(pack, kind, corpse, caster) {
   data.folder = folder.id;
   data.ownership = ownership;
   foundry.utils.setProperty(data, "prototypeToken.name", name);
-  foundry.utils.setProperty(data, `flags.${MODULE_ID}.raised`, { kind, from: corpse.name, by: caster?.actor?.uuid ?? null });
-  return Actor.implementation.create(data);
+  foundry.utils.setProperty(data, `flags.${MODULE_ID}.raised`, {
+    kind, from: corpse.name, by: caster?.actor?.uuid ?? null, spell,
+    ...(spell === "animate-dead" ? { until: time() + CONTROL_SECONDS, grants: owners } : {})
+  });
+  const undead = await Actor.implementation.create(data);
+  if ( spell === "animate-dead" ) temporary.add(undead.id);
+  return undead;
 }
 
 /* ---- HUD du token (MJ) ---- */
@@ -189,6 +206,7 @@ function onRenderTokenHUD(hud, html) {
 
 export function registerNecromancyInit() {
   CONFIG.queries[ANIMATE_QUERY] = handleAnimate;
+  CONFIG.queries[RENEW_QUERY] = handleRenew;
 }
 
 /* ---- le sort (moteur, §118) ---- */
@@ -202,7 +220,23 @@ function onSummonOnTargets(takers, { activity, caster, targets }) {
   // L'identifiant que le moteur reconnaît, pas `system.identifier` nu : un sort traduit, importé ou lu sur un parchemin compte aussi.
   const spell = engineIdentifier(activity?.item);
   if ( !RAISING_SPELLS[spell] ) return;
+  if ( spell === "finger-of-death" ) {
+    // Its optional summon activity must never turn an unrelated corpse into a permanent servant.
+    takers.push(async () => { ui.notifications.warn(loc("Necro.KillRequired")); return true; });
+    return;
+  }
   const corpses = (targets ?? []).filter(t => raisable(t, spell));
+  const servants = (targets ?? []).filter(t => raised(t.actor)?.spell === "animate-dead");
+  if ( servants.length ) {
+    takers.push(async () => {
+      if ( corpses.length ) ui.notifications.warn(loc("Necro.Mixed"));
+      else await askGM(RENEW_QUERY, handleRenew, {
+        caster: caster?.uuid, targets: servants.map(t => t.uuid), level: activity.item.system?.level
+      });
+      return true;
+    });
+    return;
+  }
   if ( !corpses.length ) return;
   takers.push(async ({ profile }) => {
     const kind = undeadKindOf(spell, profile);
@@ -215,7 +249,167 @@ function onSummonOnTargets(takers, { activity, caster, targets }) {
   });
 }
 
+// The legacy SRD also provides a separate Cast: Reassert Control utility activity.
+function onReassert(activity, config, results) {
+  if ( activity?.type !== "utility" || engineIdentifier(activity.item) !== "animate-dead" ) return;
+  const caster = activity.getUsageToken?.();
+  const targets = Array.from(game.user.targets ?? [], t => t.document ?? t);
+  if ( !caster || !targets.length || targets.some(t => raised(t.actor)?.spell !== "animate-dead") ) {
+    ui.notifications.warn(loc("Necro.Mixed"));
+    return;
+  }
+  const scaling = config?.scaling ?? results?.message?.system?.scaling;
+  const level = Number.isFinite(scaling) ? 3 + scaling : activity.item.system?.level;
+  return askGM(RENEW_QUERY, handleRenew, { caster: caster.uuid, targets: targets.map(t => t.uuid), level });
+}
+
+const temporary = new Set();
+const pending = new Map();
+const queued = new Set();
+const expiring = new Set();
+
+async function handleRenew({ caster: uuid, targets, level }, { user }) {
+  const caster = resolve(uuid);
+  if ( !caster?.actor?.testUserPermission(user, "OWNER") || !Array.isArray(targets)
+    || (!user.isGM && !caster.actor.items.some(i => engineIdentifier(i) === "animate-dead")) ) throw new Error(loc("Refus.PasAToi"));
+  const batch = new Map();
+  const now = time();
+  for ( const id of targets ) {
+    const token = resolve(id);
+    const actor = token?.actor;
+    if ( !actor || actor.statuses.has("dead") || !canRenew(raised(actor), caster.actor.uuid, now) ) throw new Error(loc("Necro.NotRaisable"));
+    if ( !inReach(caster, token) ) throw new Error(loc("Refus.Loin"));
+    batch.set(actor.id, actor);
+    if ( batch.size === renewalLimit(level) ) break;
+  }
+  for ( const actor of batch.values() ) {
+    await actor.setFlag(MODULE_ID, "raised.until", now + CONTROL_SECONDS);
+    temporary.add(actor.id);
+    log.info(loc("Necro.Renewed", { name: actor.name }));
+  }
+  return batch.size;
+}
+
+async function expireControl() {
+  if ( !activeGM() ) return;
+  for ( const id of temporary ) {
+    const actor = game.actors.get(id);
+    const mark = raised(actor);
+    if ( !actor || !mark || mark.expired ) { temporary.delete(id); continue; }
+    if ( expiring.has(id) ) continue;
+    const levels = CONST.DOCUMENT_OWNERSHIP_LEVELS;
+    const revoke = expiredControl(mark, time(), actor.ownership, levels.OWNER);
+    if ( !revoke ) continue;
+    expiring.add(id);
+    try {
+      const changes = { [`flags.${MODULE_ID}.raised.expired`]: true };
+      for ( const userId of revoke ) if ( !game.users.get(userId)?.isGM ) changes[`ownership.${userId}`] = levels.NONE;
+      await actor.update(changes);
+      temporary.delete(id);
+      ui.notifications.info(loc("Necro.Expired", { name: actor.name }));
+    } finally { expiring.delete(id); }
+  }
+}
+
+// In dnd5e 6.1 the GM can receive applied damage before the separate Dead
+// effect is created. A drop to zero alone never proves death.
+const confirming = new Set();
+async function confirmDeath(job) {
+  confirming.add(job.id);
+  try {
+    for ( let attempt = 0; attempt <= 50 && confirming.has(job.id) && activeGM(); attempt++ ) {
+      const token = resolve(job.corpse);
+      if ( token?.actor?.uuid !== job.victim || token.actor.system.attributes?.hp?.value !== 0 ) return false;
+      if ( raisable(token, "finger-of-death") ) return true;
+      await new Promise(done => setTimeout(done, 100));
+    }
+    return false;
+  } finally { confirming.delete(job.id); }
+}
+
+// Core publishes the completed resolution on the active GM. Never trust a client-supplied kill or a bare summon.
+async function onDeathSpell(resolution) {
+  if ( !activeGM() ) return;
+  if ( resolution.step === "undone" ) {
+    confirming.delete(resolution.id);
+    const job = pending.get(resolution.id);
+    if ( job ) await discard(job);
+    return;
+  }
+  const hit = lethalTarget(resolution);
+  if ( !hit || queued.has(resolution.id) || confirming.has(resolution.id) ) return;
+  const activity = resolve(resolution.activity);
+  if ( engineIdentifier(activity?.item) !== "finger-of-death" || activity.actor?.uuid !== resolution.source ) return;
+  const corpse = resolve(hit.token);
+  if ( corpse?.actor?.uuid !== hit.actor || corpse.actor.type !== "npc" ) return;
+  const scene = corpse.parent;
+  const speaker = game.messages.get(resolution.origin ?? resolution.carrier)?.speaker;
+  const caster = scene.tokens.get(speaker?.token) ?? scene.tokens.find(t => t.actor?.uuid === resolution.source);
+  if ( caster?.actor?.uuid !== resolution.source ) return;
+  const combat = game.combats?.find(c => c.started && includesToken(c, caster));
+  const job = { id: resolution.id, corpse: corpse.uuid, victim: hit.actor, source: resolution.source, caster: caster.uuid,
+    casterId: caster.id, combat: combat?.id ?? null, round: combat?.round, turn: combat?.turn, extra: engineExtraTurn(combat), time: time() };
+  if ( !await confirmDeath(job) ) return;
+  queued.add(job.id);
+  pending.set(job.id, job);
+  // Combat flags are GM-managed. They survive a client reload or a change of active GM.
+  if ( combat ) await combat.setFlag(MODULE_ID, "pendingDeaths", jobsOf(combat));
+  await checkDeaths();
+}
+
+const jobsOf = combat => Array.from(pending.values()).filter(j => j.combat === combat.id);
+
+async function discard(job) {
+  pending.delete(job.id);
+  const combat = job.combat && game.combats.get(job.combat);
+  if ( combat ) await combat.setFlag(MODULE_ID, "pendingDeaths", jobsOf(combat));
+}
+
+async function checkDeaths() {
+  if ( !activeGM() ) return;
+  for ( const job of pending.values() ) {
+    const combat = job.combat && game.combats.get(job.combat);
+    const corpse = resolve(job.corpse);
+    const caster = resolve(job.caster);
+    if ( corpse?.actor?.uuid !== job.victim || caster?.actor?.uuid !== job.source || corpse.parent !== caster.parent
+      || !raisable(corpse, "finger-of-death") || corpse.actor.system.attributes?.hp?.value !== 0 ) {
+      await discard(job);
+      continue;
+    }
+    if ( !riseDue(job, combat, time(), engineExtraTurn(combat)) ) continue;
+    await discard(job);
+    await replaceCorpse(corpse, caster, "zombie", "finger-of-death");
+  }
+}
+
+async function restoreControl() {
+  if ( !activeGM() ) return;
+  for ( const actor of game.actors.contents ?? game.actors ) if ( raised(actor)?.until ) temporary.add(actor.id);
+  for ( const combat of game.combats.contents ?? game.combats ) {
+    for ( const job of combat.getFlag(MODULE_ID, "pendingDeaths") ?? [] ) {
+      queued.add(job.id);
+      pending.set(job.id, job);
+    }
+  }
+  await Promise.all([expireControl(), checkDeaths()]);
+}
+
 export function registerNecromancy() {
+  route("dnd5e.postUseActivity", "Animate Dead reassert control", onReassert);
+  routeClaim("dnd5e.preSummon", "Finger of Death requires a verified kill", activity => {
+    if ( engineIdentifier(activity?.item) !== "finger-of-death" ) return;
+    ui.notifications.warn(loc("Necro.KillRequired"));
+    return false;
+  });
+  route(RESOLUTION_HOOK, "Finger of Death lethal damage", onDeathSpell);
+  route("updateCombat", "Finger of Death additional turns", (combat, change) => {
+    if ( change.flags && jobsOf(combat).length ) return checkDeaths();
+  });
+  route("combatTurnChange", "Finger of Death next turn", checkDeaths);
+  route("deleteCombat", "Finger of Death after combat", checkDeaths);
+  route("updateWorldTime", "undead control duration", () => Promise.all([expireControl(), checkDeaths()]));
+  route("userConnected", "restore undead control", user => user.isGM ? restoreControl() : null);
+  restoreControl().catch(err => log.error("undead control", err));
   route("renderTokenHUD", "Raise button", onRenderTokenHUD);
   route(SUMMON_ON_TARGETS_HOOK, "raise the targeted corpse", onSummonOnTargets);
 }

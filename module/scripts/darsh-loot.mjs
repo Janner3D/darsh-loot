@@ -8,6 +8,7 @@ import { registerSettingsWindow } from "./runtime/settings-window.mjs";
 import { registerObjectSize } from "./runtime/object-size.mjs";
 import { registerPileFrame } from "./runtime/pile-frame.mjs";
 import { registerLootMarkInit, registerLootMark } from "./runtime/loot-mark.mjs";
+import { objectInteractions, registerObjectInteractions } from "./runtime/object-interactions.mjs";
 import { registerTake, requestTake } from "./runtime/take.mjs";
 import { registerOperations, reportInterrupted } from "./runtime/operations.mjs";
 import { registerTreasure, ensureRolled } from "./runtime/treasure.mjs";
@@ -59,6 +60,7 @@ Hooks.once("init", () => {
   registerSettingsWindow();
   registerOperations();
   registerTake();
+  registerObjectInteractions();
   registerShareInit();
   registerGiveInit();
   registerDepositInit();
@@ -109,6 +111,7 @@ Hooks.once("ready", () => {
   registerShop({ open: openSource, visit: visitSource });
   registerRewards();
   game.modules.get(MODULE_ID).api = {
+    objectInteractions,
     /* ---- marchands (SPEC §3.7) ---- */
     /**
      * Ouvre la boutique d'un marchand (son token, ou l'acteur pour une boutique sans token) pour un personnage (token ou

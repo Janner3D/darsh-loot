@@ -1,9 +1,10 @@
-/** Legacy treasure with original optional SRD extras. */
+/** 2014 treasure and magic item resolution. */
 import { MODULE_ID, log, setting } from "../shared.mjs";
 import {
-  hasTreasure, individualRow, shapeTreasure, POCKETS, POCKETS_FORMULA, POCKET_TYPES, pickRange, shortName, linkedItemUuid,
-  HOARDS, rarityFor, themeFor
+  hasTreasure, individualRow, hoardExtras, POCKETS, POCKETS_FORMULA, POCKET_TYPES, pickRange, shortName, linkedItemUuid,
+  HOARDS
 } from "../core/treasure.mjs";
+import { magicOptions } from "../core/legacy-magic.mjs";
 import { addCoins } from "../core/loot.mjs";
 import { GENERIC_TABLES } from "../core/tables.mjs";
 import { matchRule } from "../core/end-loot.mjs";
@@ -200,18 +201,38 @@ export async function drawItems(uuid, draws) {
   return items;
 }
 
-/** Prefer a theme where available, never silently promote rarity or pull in revised packs. */
-async function magicItem(band, theme, index) {
-  const chosen = themeFor(theme, await rollTotal("1d4"));
-  const rarity = rarityFor(band, await rollTotal("1d100"));
-  const all = index.filter(i => i.system?.rarity === rarity && i.type !== "spell");
-  const types = { armaments: ["weapon", "equipment"], implements: ["tool", "consumable"],
-    arcana: ["equipment", "consumable"], relics: ["equipment"] };
-  const themed = all.filter(i => types[chosen].includes(i.type));
-  const pool = themed.length ? themed : all;
-  if ( !pool.length ) return null;
-  const pick = pool[await rollTotal("1d" + pool.length) - 1];
-  return fromPack(itemUuid(SRD_EQUIPMENT, pick._id));
+// Explicit 2014 RollTable mapping takes precedence. Do not guess by translated title
+// or pick a different percentile if a licensed result is unavailable.
+async function magicDraw(behavior, letter, items, pending) {
+  const roll = await rollTotal("1d100");
+  const uuid = behavior.getFlag?.(MODULE_ID, "magicTables")?.[letter];
+  const table = uuid ? await fromUuid(uuid).catch(() => null)
+    : game.tables?.find?.(t => t.getFlag?.(MODULE_ID, "magicTable") === letter);
+  const matches = table?.results?.filter(r => r.range?.[0] <= roll && roll <= r.range[1]);
+  if ( matches?.length === 1 ) {
+    const result = matches[0];
+    const link = result.documentUuid || linkedItemUuid(result.description);
+    const item = link && await fromPack(link);
+    if ( item ) { items.push(item); return; }
+  }
+  const options = magicOptions(letter, roll);
+  const variant = options.length > 1 ? await rollTotal("1d" + options.length) : null;
+  const pick = options[(variant ?? 1) - 1];
+  if ( pick ) {
+    const bundle = await Promise.all([pick].flat().map(id => fromPack(itemUuid(SRD_EQUIPMENT, id))));
+    if ( bundle.every(Boolean) ) { items.push(...bundle); return; }
+  }
+  pending.push({ table: letter, roll, variant });
+}
+
+async function notifyPending(actor, pending) {
+  const rolls = pending.map(p => p.table + " " + p.roll + (p.variant ? " (" + p.variant + ")" : "")).join(", ");
+  const message = game.i18n.format("DLO.Tables.MagicPending", { rolls });
+  const whisper = game.users.filter(u => u.isGM).map(u => u.id);
+  if ( !whisper.length ) return;
+  await ChatMessage.implementation.create({
+    whisper, content: "<p>" + foundry.utils.escapeHTML(actor.name + " — " + message) + "</p>"
+  });
 }
 
 export function rollContainer(behavior, actor) {
@@ -220,7 +241,8 @@ export function rollContainer(behavior, actor) {
 }
 
 async function rollContainerNow(behavior, actor) {
-  const { table, draws, hoard, theme } = behavior.system;
+  const { table, draws, hoard } = behavior.system;
+  const pending = [];
   const items = [];
   let coins = {};
   if ( table && (draws > 0) ) items.push(...await drawItems(table, draws));
@@ -229,31 +251,32 @@ async function rollContainerNow(behavior, actor) {
     const band = Number(hoard);
     const row = HOARDS[band];
     coins = await rollCoins(row.coins);
-    const style = ["arcana", "relics"].includes(theme) ? [theme] : ["arcana", "relics"];
-    const shaped = shapeTreasure(await rollTotal(row.extra), "gp", style);
-    coins = addCoins(coins, shaped.coins);
-    items.push(...shaped.gems.map(g => valuable("Gem", g)), ...shaped.art.map(a => valuable("Art", a)));
-    const count = Math.max(0, await rollTotal(row.magic));
-    const pack = game.packs.get(SRD_EQUIPMENT);
-    if ( count > 0 && pack ) {
-      const index = await pack.getIndex({ fields: ["system.rarity"] });
-      for ( let i = 0; i < count; i++ ) {
-        const data = await magicItem(band, theme, index);
-        if ( data ) items.push(data);
-      }
+    const { valuable: treasure, magic } = hoardExtras(band, await rollTotal("1d100"));
+    if ( treasure ) items.push(valuable(treasure.kind, { value: treasure.value, count: await rollTotal(treasure.dice) }));
+    for ( const [letter, dice] of magic ) {
+      const count = dice ? await rollTotal(dice) : 1;
+      for ( let i = 0; i < count; i++ ) await magicDraw(behavior, letter, items, pending);
     }
   }
 
   // Marked first (see `rollTreasure`); a chest whose items cannot be created is not left « rolled » and empty.
-  await behavior.update({ "system.rolled": true });
+  const update = { "system.rolled": true };
+  const rollback = { "system.rolled": false };
+  if ( pending.length ) {
+    const key = "flags." + MODULE_ID + ".pendingMagic";
+    rollback[key] = behavior.getFlag?.(MODULE_ID, "pendingMagic") ?? [];
+    update[key] = [...rollback[key], ...pending];
+  }
+  await behavior.update(update);
   try {
     if ( items.length ) await actor.createEmbeddedDocuments("Item", items);
   } catch(err) {
     // If the rollback fails too, the chest stays « rolled » and empty: say so instead of hiding it.
-    await behavior.update({ "system.rolled": false })
+    await behavior.update(rollback)
       .catch(e => log.error(`treasure rollback failed on ${behavior.uuid}: left rolled without its items`, e));
     throw err;
   }
+  if ( pending.length ) await notifyPending(actor, pending).catch(e => log.warn("Pending magic rolls", pending, e));
   if ( Object.keys(coins).length ) await actor.update({ "system.currency": addCoins(actor.system.currency, coins) });
-  return { items: items.map(i => i.name), coins };
+  return { items: items.map(i => i.name), coins, ...(pending.length ? { pendingMagic: pending } : {}) };
 }

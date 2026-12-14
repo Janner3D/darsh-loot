@@ -13,7 +13,7 @@ import { behaviorConcealed, boxInSight } from "../adapter/hidden.mjs";
 import { playForAll, SOUNDS } from "./feedback.mjs";
 import { forceableRefusal } from "../core/force.mjs";
 import { heldBy, reservedNow } from "../adapter/end-loot.mjs";
-import { engineBudgetIssues, engineSpend, engineIdentifier } from "../adapter/engine.mjs";
+import { engineBudgetIssues, engineSpend, engineIdentifier, engineExtraTurn } from "../adapter/engine.mjs";
 import { includesToken, combatLootMode, lootableInCombat, takeCost, paidKey } from "../core/combat-loot.mjs";
 import { askForce, tellForced } from "./force.mjs";
 
@@ -144,35 +144,64 @@ async function handleTake(payload, { user }) {
 
 /** The started combat this token takes part in, or null. */
 function combatOfToken(token) {
+  if ( game.combat?.started && includesToken(game.combat, token) ) return game.combat;
   return game.combats?.find(c => c.started && includesToken(c, token)) ?? null;
 }
 
-/** Sources already paid for this turn, by `paidKey` (GM side, in memory: a reload at worst asks once more). */
-const paid = new Set();
+// One GM-written Combat flag per acting token. Old entries expire by turn key, including extra turns.
+function account(looter, combat) {
+  const key = `objectEconomy.${looter.id}`;
+  const turn = paidKey(combat, looter.actor.id, "interaction", engineExtraTurn(combat));
+  const record = combat.getFlag(MODULE_ID, key);
+  return { key, turn, used: record?.turn === turn && !!record.used, sources: record?.turn === turn ? record.sources ?? [] : [] };
+}
 
-// Shared by Loot's simple object interactions. Core exposes action, bonus and reaction budgets only.
-const interactions = new WeakMap();
 export function objectCost(looter, simple=false) {
   const combat = combatOfToken(looter);
   if ( !combat ) return {};
+  if ( combat.id !== game.combat?.id || (combat.combatant?.tokenId && combat.combatant.tokenId !== looter.id) ) return { issue: "notYourTurn" };
   const actor = looter.actor;
-  const turn = paidKey(combat, actor.id, "interaction");
   const issues = engineBudgetIssues(actor, "action");
   if ( issues.includes("notYourTurn") ) return { issue: "notYourTurn" };
-  if ( simple && !interactions.get(combat)?.has(turn) ) return { spend: "interaction", combat, turn, actor };
-  if ( !issues.length ) return { spend: "action", actor };
+  const ledger = account(looter, combat);
+  const base = { combat, looter, actor, turn: ledger.turn };
+  if ( simple && !ledger.used ) return { ...base, spend: "interaction" };
+  if ( !issues.length ) return { ...base, spend: "action" };
   // Preserve the bonus action when the regular action is available.
   if ( issues.every(i => i === "noAction") && actor.items?.some(i => i.type === "feat"
     && engineIdentifier(i) === "fast-hands")
-    && !engineBudgetIssues(actor, "bonus").length ) return { spend: "bonus", actor };
+    && !engineBudgetIssues(actor, "bonus").length ) return { ...base, spend: "bonus" };
   return { issue: issues[0] };
 }
 
-export async function spendObject(cost) {
-  if ( cost.spend === "interaction" ) {
-    if ( !interactions.has(cost.combat) ) interactions.set(cost.combat, new Set());
-    interactions.get(cost.combat).add(cost.turn);
-  } else if ( cost.spend ) await engineSpend(cost.actor, cost.spend);
+// Standalone consumers (keys, disarming) join the same queue. Callers already in
+// inTurn pass queued:true to avoid waiting on their own transaction.
+export async function spendObject(cost, { queued=false }={}) {
+  if ( cost.spend && !queued ) return inTurn([cost.actor], () => spendObject(cost, { queued: true }));
+  if ( !cost.spend ) return;
+  if ( !game.users.activeGM?.isSelf ) throw new Error(loc("Refus.MJSeul"));
+  const { looter, combat, actor } = cost;
+  const ledger = account(looter, combat);
+  if ( !combat.started || combat.id !== game.combat?.id || cost.turn !== ledger.turn ) {
+    throw new Error(loc("Hidden.Budget.notYourTurn", { name: actor.name }));
+  }
+  if ( cost.key && ledger.sources.includes(cost.key) ) return;
+  const current = requireObjectCost(looter, cost.spend === "interaction");
+  if ( current.spend !== "interaction" && (!current.spend || !(await engineSpend(actor, current.spend))) ) {
+    throw new Error(loc("Hidden.Budget.noAction", { name: actor.name }));
+  }
+  if ( current.spend === "interaction" || cost.key ) {
+    await combat.setFlag(MODULE_ID, ledger.key, { turn: ledger.turn, used: ledger.used || current.spend === "interaction",
+      sources: cost.key ? [...ledger.sources, cost.key] : ledger.sources });
+  }
+}
+
+export async function resetInteraction(looter) {
+  if ( !game.users.activeGM?.isSelf ) throw new Error(loc("Refus.MJSeul"));
+  const combat = combatOfToken(looter);
+  if ( !combat ) return;
+  const ledger = account(looter, combat);
+  if ( ledger.used ) await combat.setFlag(MODULE_ID, ledger.key, { turn: ledger.turn, used: false, sources: ledger.sources });
 }
 
 export function requireObjectCost(looter, simple=false) {
@@ -198,8 +227,8 @@ export function combatCost(source, looter, user, force) {
   const pile = (source.kind === "container") && isPileRegion(source.doc?.parent);
   const cost = takeCost({ mode, kind: source.kind, pile, fighting });
   if ( !cost ) return {};
-  const key = pile ? null : paidKey(combat, looter.actor.id, source.uuid);
-  if ( key && paid.has(key) ) return {};
+  const key = pile ? null : source.uuid;
+  if ( key && account(looter, combat).sources.includes(key) ) return {};
   const payment = objectCost(looter, cost === "interaction");
   if ( !payment.issue ) return { ...payment, key };
   const reason = loc(`Hidden.Budget.${payment.issue}`, { name: looter.actor.name });
@@ -209,9 +238,7 @@ export function combatCost(source, looter, user, force) {
 
 /** Spends the Use an Object action once for this source this turn, and says so to the table (floating text over the looter). */
 export async function payAction(cost, looter) {
-  if ( cost.key && paid.has(cost.key) ) return;
-  if ( cost.key ) paid.add(cost.key);
-  await spendObject(cost);
+  await spendObject(cost, { queued: true });
   log.info(`${looter.name} looted using ${cost.spend}`);
 }
 

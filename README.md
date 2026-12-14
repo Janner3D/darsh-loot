@@ -1,6 +1,6 @@
 # DAS Legacy Loot & Trade (2014)
 
-Local candidate 0.28.0 based on [Darshyne's Loot & Trade](https://github.com/Darshyne/darsh-loot). This fork uses the original module ID to preserve your existing settings and references. See [edition details and test notes](docs/legacy-2014.md).
+Release 0.28.0 based on [Darshyne's Loot & Trade](https://github.com/Darshyne/darsh-loot). This fork uses the original module ID to preserve your existing settings and references. See [edition details and test notes](docs/legacy-2014.md).
 
 Part of **Darshyne's Automation Suite (DAS)**. Loot and trade for **Foundry VTT V14** and **dnd5e 6.x**. Its windows wear the dnd5e system's own look and follow
 each user's light or dark theme. It brings:
@@ -53,8 +53,13 @@ each user's light or dark theme. It brings:
 ## Installation
 
 1. Back up your world. Use Foundry 14, dnd5e 6.x and [DAS Legacy Core](https://github.com/Janner3D/dnd5e-combat/releases/latest/download/module.json) 0.304.0. Select Legacy rules and disable Midi-QOL, Item Piles and its dnd5e add-on. [Legacy Combat UI](https://github.com/Janner3D/darsh-dnd-ui/releases/latest/download/module.json) is optional.
-2. With Foundry stopped, extract the local ZIP into an empty `Data/modules/darsh-loot` folder with `module.json` at its root. The manifest reserves future release URLs. This candidate is distributed locally.
-3. Start the test world and enable the module. Only one edition of each module can be installed.
+2. In Foundry Setup, choose Add-on Modules, then Install Module. Paste the [Loot & Trade manifest](https://github.com/Janner3D/darsh-loot/releases/latest/download/module.json).
+
+```
+https://github.com/Janner3D/darsh-loot/releases/latest/download/module.json
+```
+
+3. Start the world and enable Loot & Trade alongside Legacy Core. For manual installation, extract the release ZIP into an empty `Data/modules/darsh-loot` folder while Foundry is stopped.
 
 From source, run `npm ci` and `npm run packs` before copying the contents of `module/`. Set DAS_CORE to the matching Legacy Core checkout and run `npm test` and `npm run lint`.
 

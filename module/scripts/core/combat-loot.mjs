@@ -39,9 +39,11 @@ export function takeCost({ mode, kind, pile=false, fighting=false }={}) {
 }
 
 /** The key of « this character already paid for this source this turn » (combat, round, turn, actor, source). */
-export function paidKey(combat, actorId, sourceUuid) {
+export function paidKey(combat, actorId, sourceUuid, extra=0) {
   if ( !combat || !actorId || !sourceUuid ) return null;
-  return `${combat.id}:${combat.round ?? 0}:${combat.turn ?? 0}:${actorId}:${sourceUuid}`;
+  // Initiative edits may move the same combatant to another index in the same turn.
+  const position = combat.combatant?.id ?? combat.turn ?? 0;
+  return `${combat.id}:${combat.round ?? 0}:${position}${extra ? "+" + extra : ""}:${actorId}:${sourceUuid}`;
 }
 
 /**
