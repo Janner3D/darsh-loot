@@ -1,4 +1,6 @@
-/** Upper d100 bounds mapped to dnd5e.items SRD IDs. A null leaves the original roll for the GM.
+import { SRD } from "./legacy-catalog.mjs";
+
+/** Upper d100 bounds mapped to dnd5e.items SRD IDs. A null points to a non-SRD descriptor.
  * Arrays are equally weighted choices (repetition preserves subroll probabilities).
  * A nested array is a set of items awarded together.
  */
@@ -391,4 +393,67 @@ export function magicOptions(letter, roll) {
   if ( !Number.isInteger(roll) || roll < 1 || roll > 100 || !Object.hasOwn(TABLES, letter) ) return [];
   const ids = TABLES[letter].find(([upper]) => roll <= upper)?.[1];
   return Array.isArray(ids) ? ids : ids ? [ids] : [];
+}
+
+// Non-SRD descriptors are search keys only. Never construct an item from one.
+const OTHER = {
+  A100: ["Driftglobe", "uncommon", "wondrous"],
+  B22: ["Potion of Fire Breath", "uncommon", "potion"],
+  B85: ["Cap of Water Breathing", "uncommon", "wondrous"],
+  B87: ["Driftglobe", "uncommon", "wondrous"],
+  B92: ["Mariner's Armor", "uncommon", "armor"],
+  B98: ["Saddle of the Cavalier", "uncommon", "wondrous"],
+  C62: ["Potion of Invulnerability", "rare", "potion"],
+  C75: ["Elixir of Health", "rare", "potion"],
+  C87: ["Scroll of Protection", "rare", "scroll"],
+  C100: ["Sending Stones", "rare", "wondrous"],
+  D82: ["Potion of Longevity", "veryRare", "potion"],
+  D87: ["Potion of Vitality", "veryRare", "potion"],
+  D98: ["Nolzur's Marvelous Pigments", "veryRare", "wondrous"],
+  F21: ["Sentinel Shield", "uncommon", "shield"],
+  F47: ["Rod of the Pact Keeper +1", "uncommon", "rod"],
+  F51: ["Staff of the Adder", "uncommon", "staff"],
+  F55: ["Sword of Vengeance", "uncommon", "weapon"],
+  F65: ["Weapon of Warning", "uncommon", "weapon"],
+  F82: ["Gloves of Thievery", "uncommon", "wondrous"],
+  F85: ["Instrument of the Bards, Doss Lute", "uncommon", "wondrous"],
+  F86: ["Instrument of the Bards, Fochlucan Bandore", "uncommon", "wondrous"],
+  F87: ["Instrument of the Bards, Mac-Fuirmidh Cittern", "uncommon", "wondrous"],
+  G49: ["Instrument of the Bards, Canaith Mandolin", "rare", "wondrous"],
+  G50: ["Instrument of the Bards, Cli Lyre", "rare", "wondrous"],
+  G75: ["Rod of the Pact Keeper +2", "rare", "rod"],
+  G90: ["Tentacle Rod", "rare", "rod"],
+  H34: ["Rod of the Pact Keeper +3", "veryRare", "rod"],
+  H76: ["Instrument of the Bards, Anstruth Harp", "veryRare", "wondrous"],
+  I20: ["Sword of Answering", "legendary", "weapon"],
+  I51: ["Cloak of Invisibility", "legendary", "wondrous"],
+  I65: ["Rod of Resurrection", "legendary", "rod"],
+  I82: ["Efreeti Chain", "legendary", "armor"],
+  I85: ["Instrument of the Bards, Ollamh Harp", "legendary", "wondrous"],
+  I100: ["Tome of the Stilled Tongue", "legendary", "wondrous"]
+};
+
+// Scrolls of protection have an independent weighted creature roll.
+const PROTECTION = [[10, "Aberrations"], [20, "Beasts"], [30, "Celestials"], [40, "Elementals"],
+  [50, "Fey"], [75, "Fiends"], [80, "Plants"], [100, "Undead"]];
+
+export function magicVariantFaces(table, roll) {
+  if ( table === "C" && roll >= 85 && roll <= 87 ) return 100;
+  return magicOptions(table, roll).length;
+}
+
+export function magicTargets(table, roll, variant=null) {
+  if ( !Number.isInteger(roll) || roll < 1 || roll > 100 || !Object.hasOwn(TABLES, table) ) return [];
+  const [upper] = TABLES[table].find(([limit]) => roll <= limit);
+  const options = magicOptions(table, roll);
+  const chosen = options[(variant ?? 1) - 1];
+  if ( options.length && !chosen ) return [];
+  return [chosen ?? null].flat().map(id => {
+    const [name, rarity, category] = id ? SRD[id] : OTHER[table + upper];
+    if ( name === "Scroll of Protection" && variant >= 1 && variant <= 100 ) {
+      const creature = PROTECTION.find(([max]) => variant <= max)[1];
+      return { id, name: name + " (" + creature + ")", base: name, creature, rarity, category };
+    }
+    return { id, name, rarity, category };
+  });
 }

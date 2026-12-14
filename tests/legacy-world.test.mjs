@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { legacyWorld, engineIdentifier } from "../module/scripts/adapter/engine.mjs";
 
 function world() {
-  const core = { title: "DAS Legacy Core", active: true, api: { active: true } };
+  const core = { title: "DAS Legacy Core", active: true, api: { active: true,
+    objectInteractions: Object.fromEntries(["cost", "pay", "withLock", "preview", "spend", "reset"].map(name => [name, vi.fn()])) } };
   vi.stubGlobal("game", { system: { id: "dnd5e" }, settings: { get: () => "legacy" },
     modules: new Map([["dnd5e-combat", core]]) });
   return core;
@@ -14,6 +15,8 @@ describe("Legacy integration", () => {
   it("accepts Legacy before Core finishes initialization and checks its API at ready", () => {
     const core = world();
     expect(legacyWorld(true)).toBe(true);
+    delete core.api.objectInteractions.withLock;
+    expect(legacyWorld(true)).toBe(false);
     core.api.active = false;
     expect(legacyWorld()).toBe(true);
     expect(legacyWorld(true)).toBe(false);

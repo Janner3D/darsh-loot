@@ -7,12 +7,16 @@ import { tokenDistance } from "./dnd5e.mjs";
 
 const ENGINE_ID = "dnd5e-combat";
 
+/** Resolve at use time. Core owns both the GM queue and all observation of non-Loot interactions. */
+export const engineObjectInteractions = () => engineApi()?.objectInteractions;
+
 // Both editions retain the upstream package ID. Check the edition before registering hooks.
 export function legacyWorld(ready=false) {
   const core = game.modules.get(ENGINE_ID);
   return !!core?.active && (core.url === "https://github.com/Janner3D/dnd5e-combat" || !!core.title?.startsWith("DAS Legacy"))
     && game.system.id === "dnd5e" && game.settings.get("dnd5e", "rulesVersion") === "legacy"
-    && !game.modules.get("midi-qol")?.active && (!ready || !!core.api?.active);
+    && !game.modules.get("midi-qol")?.active && (!ready || (!!core.api?.active && ["cost", "pay", "preview", "spend", "reset", "withLock"]
+      .every(method => typeof core.api.objectInteractions?.[method] === "function")));
 }
 
 /**

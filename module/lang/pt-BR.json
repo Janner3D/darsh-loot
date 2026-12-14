@@ -59,6 +59,8 @@
         "All": "Público",
         "None": "Nenhuma mensagem"
       },
+      "TreasurePacks": {"Name": "Compêndios adicionais de itens de 2014", "Hint": "Insira os IDs de compêndios de itens confiáveis em ordem de prioridade, separados por vírgulas. Deixe vazio para usar apenas compêndios oficiais de 2014 e o SRD."},
+      "TreasureEquivalent": {"Name": "Permitir itens mágicos equivalentes", "Hint": "Quando faltar o item exato, permita outro da mesma raridade e categoria. O mestre recebe uma mensagem privada."},
       "AutoTreasure": {
         "Name": "Tesouro individual (2014)",
         "Hint": "Gere o tesouro de humanoides e criaturas com preferência de tesouro conforme o ND. A rolagem ocorre ao distribuir o saque após o combate ou na primeira busca no corpo. Tabelas personalizadas ainda podem se aplicar a outras criaturas."
@@ -254,6 +256,7 @@
       }
     },
     "Tables": {
+      "MagicEquivalent": "Tesouro equivalente concedido. {rolls}",
       "MagicPending": "Resolva manualmente estas rolagens de itens mágicos de 2014. {rolls}",
       "Folder": "Saque — tabelas",
       "Nothing": "(nada)",
@@ -873,7 +876,7 @@
     },
     "Macro": {
       "ConvertItemPiles": {
-        "NeedModule": "Ative DAS Legacy Loot & Trade (darsh-loot) 0.28.0 ou superior.",
+        "NeedModule": "Ative DAS Legacy Loot & Trade (darsh-loot) 0.29.0 ou superior.",
         "GMOnly": "Somente o mestre.",
         "Title": "Importar comerciantes do Item Piles",
         "Intro": "\"Relatório\" não modifica nada: apenas lista os comerciantes que seriam importados.",
@@ -1620,7 +1623,7 @@
       "ForcedWhat": "{who} guardou algo em {container}"
     },
     "Legacy": {
-      "Standby": "DAS Legacy Loot & Trade exige DAS Legacy Core 0.304.0 ou superior, as regras Legacy (2014) e o Midi-QOL desativado."
+      "Standby": "DAS Legacy Loot & Trade exige DAS Legacy Core 0.305.0 ou superior, as regras Legacy (2014) e o Midi-QOL desativado."
     }
   },
   "TYPES": {

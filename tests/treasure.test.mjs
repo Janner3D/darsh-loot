@@ -133,9 +133,21 @@ describe("2014 equipment pack", () => {
     const { rollContainer } = await import("../module/scripts/adapter/treasure.mjs");
     const { actor, chest, whisper } = setup([2000, 1200, 80, 37, 6, 1, 100]);
     const result = await rollContainer(chest, actor);
-    expect(result.pendingMagic).toEqual([{ table: "A", roll: 100, variant: null }]);
+    expect(result.pendingMagic).toEqual([{ table: "A", roll: 100, variant: null, name: "Driftglobe" }]);
     expect(chest.update).toHaveBeenCalledWith({ "system.rolled": true, "flags.darsh-loot.pendingMagic": result.pendingMagic });
     expect(whisper).toHaveBeenCalledWith({ whisper: ["gm"], content: expect.stringContaining("A 100") });
+  });
+  it("reports opt-in substitutions to GMs, including the original name", async () => {
+    const { rollContainer } = await import("../module/scripts/adapter/treasure.mjs");
+    const { actor, chest, whisper, resolve } = setup([2000, 1200, 80, 37, 6, 1, 100]);
+    const gem = Object.assign(new Item(), { name: "Gem", type: "equipment",
+      system: { source: { rules: "2014" }, rarity: "uncommon", type: { value: "trinket" } } });
+    game.settings = { get: (_, key) => key === "treasurePacks" ? "other.items" : true };
+    game.packs = new Map([["other.items", { documentName: "Item", getIndex: async () => [{ ...gem, _id: "gem" }] }]]);
+    resolve.mockResolvedValueOnce(gem);
+    const result = await rollContainer(chest, actor);
+    expect(result.substitutions[0]).toMatchObject({ name: "Driftglobe", replacement: "Gem" });
+    expect(whisper).toHaveBeenCalledWith({ whisper: ["gm"], content: expect.stringContaining("Driftglobe → Gem") });
   });
   it("resolves a GM-mapped table before the fallback", async () => {
     const { rollContainer } = await import("../module/scripts/adapter/treasure.mjs");

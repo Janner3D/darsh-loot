@@ -59,6 +59,8 @@
         "All": "公开",
         "None": "无消息"
       },
+      "TreasurePacks": {"Name": "额外的2014版物品合集", "Hint": "按优先顺序输入可信的物品合集ID，用英文逗号分隔。留空则仅使用官方2014版合集和SRD。"},
+      "TreasureEquivalent": {"Name": "允许等价魔法物品", "Hint": "缺少指定物品时，允许使用同稀有度、同类别的替代品。主持人会收到私信。"},
       "AutoTreasure": {
         "Name": "个人财宝（2014）",
         "Hint": "按挑战等级为类人生物和指定了财宝偏好的生物生成个人财宝。在战后分发战利品或首次搜查尸体时掷骰。自定义表仍可用于其他生物。"
@@ -284,6 +286,7 @@
       }
     },
     "Tables": {
+      "MagicEquivalent": "已发放等价宝物。{rolls}",
       "MagicPending": "请手动结算以下2014版魔法物品掷骰。{rolls}",
       "Folder": "战利品 — 随机表",
       "Nothing": "（无物品）",
@@ -917,7 +920,7 @@
     },
     "Macro": {
       "ConvertItemPiles": {
-        "NeedModule": "请启用 DAS Legacy 战利品与交易（darsh-loot）0.28.0 或更高版本。",
+        "NeedModule": "请启用 DAS Legacy 战利品与交易（darsh-loot）0.29.0 或更高版本。",
         "GMOnly": "仅限 GM。",
         "Title": "导入 Item Piles 商人",
         "Intro": "「报告」仅列出将要导入的商人，不会修改数据。",
@@ -1596,7 +1599,7 @@
       "None": "没有待分配的战后战利品。战斗结束时会自动打开此窗口。"
     },
     "Legacy": {
-      "Standby": "DAS Legacy 战利品与交易需要 DAS Legacy Core 0.304.0 或更高版本。请选择 Legacy（2014）规则并禁用 Midi-QOL。"
+      "Standby": "DAS Legacy 战利品与交易需要 DAS Legacy Core 0.305.0 或更高版本。请选择 Legacy（2014）规则并禁用 Midi-QOL。"
     },
     "CombatLoot": {
       "Closed": "GM 已禁止战斗中搜刮。请在战斗结束后重试。",

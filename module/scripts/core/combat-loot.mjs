@@ -6,7 +6,7 @@
  *  - `free`: they open in combat, taking costs nothing;
  *  - `action` (default): they open in combat; **taking** from a corpse or a chest uses the 2014 Use an Object action by Loot policy (rummaging
  *    through a body or a chest is more than the one free object interaction of the turn), spent through the Core's turn budget
- *    (`api.budget`), once per turn and per source. The first ground pickup or simple lever interaction is free (« pick up a dropped axe » is
+ *    (`api.objectInteractions`), once per turn and per source. The first ground pickup or simple lever interaction is free (« pick up a dropped axe » is
  *    the free object interaction). Looking (opening the window) is always free. A character who is not in the combat pays nothing.
  *
  * Trading with a merchant and pickpocketing stay out of combat, whatever this setting says.

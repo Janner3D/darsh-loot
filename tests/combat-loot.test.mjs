@@ -4,7 +4,7 @@
  * the Core's turn budget (once per source and per turn, one free interaction for a ground pile), the forceable refusal, and the corpse kept for
  * the end-of-combat loot.
  */
-import { describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from "vitest";
 import { installFakeFoundry, FakeActor, FakeCollection, documents, faults, chat, settings } from "./fake-foundry.mjs";
 import { combatLootMode, lootableInCombat, takeCost, paidKey, reservedInCombat } from "../module/scripts/core/combat-loot.mjs";
 import { isForceable } from "../module/scripts/core/force.mjs";
@@ -12,7 +12,7 @@ import { endLootSwitch } from "../module/scripts/core/end-loot.mjs";
 
 installFakeFoundry();
 const { registerTake, objectCost, spendObject } = await import("../module/scripts/runtime/take.mjs");
-const { objectInteractions, registerObjectInteractions, markSet, afterSet, markDoor, afterDoor } = await import("../module/scripts/runtime/object-interactions.mjs");
+const { objectInteractions } = await import("../module/scripts/runtime/object-interactions.mjs");
 const { registerOperations } = await import("../module/scripts/runtime/operations.mjs");
 
 describe("the rules", () => {
@@ -100,8 +100,18 @@ beforeEach(() => {
   Object.assign(settings, { combatLoot: "action", reach: 5, whoLoots: "players", lootManage: true, corpseLoot: true });
   budget.issues = [];
   budget.spent = [];
-  game.modules.get = id => ((id === "dnd5e-combat") ? { active: true, api: { budget: {
-    issues: () => budget.issues, spend: async (actor, cost) => { budget.spent.push(`${actor.name}:${cost}`); return true; } } } } : null);
+  const pay = vi.fn(async (token, { simple }) => {
+    const cost = simple ? "interaction" : "action";
+    budget.spent.push(`${token.actor.name}:${cost}`);
+    return { ok: true, cost };
+  });
+  const service = {
+    cost: vi.fn((token, { simple }) => budget.issues.length ? { issue: budget.issues[0] }
+      : { spend: simple ? "interaction" : "action", turn: "quoted" }),
+    withLock: vi.fn((token, fn) => fn(pay)), lockedPay: pay, pay: vi.fn(pay),
+    preview: vi.fn(), spend: vi.fn(), reset: vi.fn()
+  };
+  game.modules.get = id => id === "dnd5e-combat" ? { active: true, api: { objectInteractions: service } } : null;
 });
 afterEach(() => {
   game.combats = [];
@@ -171,141 +181,53 @@ describe("taking from a corpse in combat", () => {
   });
 });
 
-describe("2014 object interactions", () => {
-  it("shares one free interaction per turn and never grants it outside the actor’s turn", async () => {
-    const { looter, combat } = fight();
+describe("central Core interaction budget", () => {
+  const service = () => game.modules.get("dnd5e-combat").api.objectInteractions;
+  it("quotes inside the Core lock and charges a nonempty transfer once, without reentering pay", async () => {
+    const { takeOne, take, looter, combat } = fight();
+    const api = service();
+    await take();
+    expect(api.lockedPay).not.toHaveBeenCalled();
+    await Promise.all([takeOne(), takeOne()]);
+    expect(api.withLock).toHaveBeenCalledTimes(3);
+    expect(api.withLock.mock.invocationCallOrder[0]).toBeLessThan(api.cost.mock.invocationCallOrder[0]);
+    expect(api.cost).toHaveBeenCalledWith(looter, { simple: false });
+    expect(api.lockedPay).toHaveBeenCalledExactlyOnceWith(looter, { simple: false, turn: "quoted" });
+    expect(api.pay).not.toHaveBeenCalled();
+    expect(combat.getFlag("darsh-loot", "objectEconomy." + looter.id)).not.toHaveProperty("used");
+  });
+  it("forwards simple and Fast Hands decisions, including turn guards, without a local allowance", async () => {
+    const { looter } = fight();
+    const api = service();
+    api.cost.mockReturnValueOnce({ spend: "bonus", turn: "extra" });
+    api.pay.mockResolvedValueOnce({ ok: true, cost: "bonus" });
     const first = objectCost(looter, true);
-    expect(first.spend).toBe("interaction");
+    expect(first.spend).toBe("bonus");
     await spendObject(first);
-    expect(objectCost(looter, true).spend).toBe("action");
-    expect(budget.spent).toEqual([]);
-    combat.round++;
-    budget.issues = ["notYourTurn"];
-    expect(objectCost(looter, true).issue).toBe("notYourTurn");
+    expect(api.pay).toHaveBeenCalledExactlyOnceWith(looter, { simple: true, turn: "extra" });
+    api.pay.mockResolvedValueOnce({ ok: false, issue: "notYourTurn" });
+    await expect(spendObject(first)).rejects.toThrow("notYourTurn");
     budget.issues = ["noAction"];
-    expect(objectCost(looter, true).spend).toBe("interaction");
+    expect(objectCost(looter, true)).toEqual({ issue: "noAction" });
   });
-  it("uses the bonus action for Fast Hands when the normal action is gone", async () => {
-    const { looter, pc } = fight();
-    const feat = { type: "feat", system: { identifier: "fast-hands", source: { rules: "2014" } } };
-    pc.items.set("feat", feat);
-    expect(objectCost(looter).spend).toBe("action");
-    const api = game.modules.get("dnd5e-combat").api;
-    api.budget.issues = (actor, cost) => cost === "action" ? ["noAction"] : [];
-    game.modules.get = () => ({ active: true, api });
-    const cost = objectCost(looter);
-    expect(cost.spend).toBe("bonus");
-    await spendObject(cost);
-    expect(budget.spent).toEqual(["Clerc:bonus"]);
-    feat.system.source.rules = "2024";
-    expect(objectCost(looter).issue).toBe("noAction");
+  it("refuses a transfer before mutation if Core is unavailable", async () => {
+    const { pc, takeOne } = fight();
+    game.modules.get = () => null;
+    await expect(takeOne()).rejects.toThrow("noAction");
+    expect(pc.count("Flèche")).toBe(0);
   });
-});
-
-describe("GM object-interaction service", () => {
-  const query = (token, op, user=alice) => CONFIG.queries["darsh-loot.objectInteraction"]({ token: token.uuid, op }, { user });
-  const active = () => {
-    const state = fight();
-    state.combat.combatant = { id: "active", token: state.looter };
-    state.pc.isOwner = true;
-    return state;
-  };
-  beforeAll(() => registerObjectInteractions());
-
-  it("serializes competing requests and keeps the payment through GM handoff and initiative edits", async () => {
-    const { combat, looter } = active();
-    expect(await objectInteractions.preview(looter)).toEqual({ ok: true, cost: "interaction" });
-    const moves = await Promise.all([query(looter, "spend"), query(looter, "spend")]);
-    expect(moves.map(r => r.cost)).toEqual(["interaction", "action"]);
-    expect(budget.spent).toEqual(["Clerc:action"]);
-    game.combat = { ...combat, turn: 2 };
-    game.combats = [game.combat];
-    expect((await query(looter, "preview")).cost).toBe("action");
-    await game.combat.setFlag("dnd5e-combat", "turnInARow", { round: 1, turn: 2, n: 1 });
-    expect((await query(looter, "preview")).cost).toBe("interaction");
-    expect(budget.spent).toHaveLength(1);
-  });
-
-  it("requires ownership, active GM authority and a legal turn, with a GM-only correction", async () => {
-    const { looter, corpse, takeOne } = active();
-    await expect(query(corpse, "spend")).rejects.toThrow("PasAToi");
-    await expect(query(looter, "reset")).rejects.toThrow("PasAToi");
-    await expect(query(looter, "force")).rejects.toThrow("Introuvable");
-    game.users.activeGM = { isSelf: false };
-    await expect(query(looter, "spend")).rejects.toThrow("MJSeul");
-    game.users.activeGM = GM;
-    game.combat.combatant.tokenId = corpse.id;
-    expect(await query(looter, "spend")).toEqual({ ok: false, issue: "notYourTurn" });
-    game.combat.combatant.tokenId = looter.id;
-    budget.issues = ["notYourTurn"];
-    expect(await query(looter, "spend")).toEqual({ ok: false, issue: "notYourTurn" });
-    budget.issues = [];
-    await query(looter, "spend");
-    await takeOne();
-    expect((await objectInteractions.reset(looter.uuid)).cost).toBe("interaction");
-    await takeOne();
-    expect(budget.spent).toEqual(["Clerc:action"]);
-  });
-
-  it("ignores failed lock attempts, counts a successful Core key use, and stays free outside combat", async () => {
-    const { looter, combat } = active();
-    const attempt = outcome => Hooks.callAll("dnd5e-combat.lockAttempt", { token: looter, method: "key", outcome });
-    attempt("failure");
-    expect((await query(looter, "preview")).cost).toBe("interaction");
-    attempt("success");
-    expect((await query(looter, "preview")).cost).toBe("action");
-    combat.started = false;
-    expect(await query(looter, "spend")).toEqual({ ok: true, cost: null });
-    expect(budget.spent).toHaveLength(0);
-  });
-
-  it("only tracks a confirmed manual set switch, excluding equipment, layout seeding and automatic summons", async () => {
-    const { looter, pc } = active();
-    const get = game.modules.get;
-    game.modules.get = id => id === "darsh-dnd-ui" ? { active: true } : get(id);
-    const weapons = { active: 0, sets: [["Item.one", null], ["Item.two", null]] };
-    pc.getFlag = () => ({ weapons });
-    const diff = changes => ({ flags: { "darsh-dnd-ui": { layout: { weapons: changes } } } });
-    for ( const change of [{ active: 0 }, { active: 1, sets: [] }, { active: 1, wield: "spell" }, { equipped: true }] ) {
-      const options = {};
-      markSet(pc, diff(change), options);
-      expect(options).toEqual({});
+  it("forwards the public API without registering a second query or spending twice", async () => {
+    const { looter } = fight();
+    const api = service();
+    for ( const name of ["preview", "spend", "reset"] ) {
+      const result = { ok: true, cost: "interaction" };
+      api[name].mockResolvedValue(result);
+      expect(await objectInteractions[name](looter.uuid)).toBe(result);
+      expect(api[name]).toHaveBeenCalledExactlyOnceWith(looter.uuid);
     }
-    const options = {};
-    const changes = diff({ active: 1, sets: weapons.sets, wield: null });
-    markSet(pc, changes, options);
-    weapons.active = 1;
-    await afterSet(pc, changes, options, "unknown");
-    expect(objectCost(looter, true).spend).toBe("interaction");
-    await afterSet(pc, changes, options, alice.id);
-    expect(objectCost(looter, true).spend).toBe("action");
-  });
-
-  it("requires a marked, nearby, same-turn, player-initiated door update and exactly one controlled token", async () => {
-    const { looter } = active();
-    const wall = { uuid: "Wall.a", documentName: "Wall", parent: looter.parent, door: 1, ds: 0,
-      c: [100, 0, 100, 100], object: { doorControl: { getBounds: () => ({ contains: () => true }) } } };
-    CONST.WALL_DOOR_STATES = { OPEN: 1, CLOSED: 0 };
-    const changes = { ds: 1 };
-    const options = {};
-    const pointer = { x: 1, y: 1, time: Date.now() };
-    canvas.tokens = { controlled: [{ document: looter }, { document: looter }] };
-    const previous = game.user;
-    try {
-      game.user = alice;
-      markDoor(wall, changes, options, pointer);
-      expect(options).toEqual({});
-      canvas.tokens.controlled.pop();
-      markDoor(wall, changes, options, null);
-      expect(options).toEqual({});
-      markDoor(wall, changes, options, pointer);
-    } finally { game.user = previous; }
-    wall.ds = 1;
-    await afterDoor(wall, changes, {}, alice.id);
-    await afterDoor(wall, changes, options, GM.id);
-    await afterDoor({ ...wall, c: [500, 0, 500, 100] }, changes, options, alice.id);
-    expect(objectCost(looter, true).spend).toBe("interaction");
-    await afterDoor(wall, changes, options, alice.id);
-    expect(objectCost(looter, true).spend).toBe("action");
+    expect(CONFIG.queries["darsh-loot.objectInteraction"]).toBeUndefined();
+    expect(api.pay).not.toHaveBeenCalled();
+    game.modules.get = () => null;
+    expect(await objectInteractions.spend(looter)).toBeNull();
   });
 });

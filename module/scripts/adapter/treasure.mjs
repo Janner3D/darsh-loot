@@ -4,7 +4,8 @@ import {
   hasTreasure, individualRow, hoardExtras, POCKETS, POCKETS_FORMULA, POCKET_TYPES, pickRange, shortName, linkedItemUuid,
   HOARDS
 } from "../core/treasure.mjs";
-import { magicOptions } from "../core/legacy-magic.mjs";
+import { createMagicResolver, isLegacyLink } from "./legacy-magic.mjs";
+import { magicVariantFaces } from "../core/legacy-magic.mjs";
 import { addCoins } from "../core/loot.mjs";
 import { GENERIC_TABLES } from "../core/tables.mjs";
 import { matchRule } from "../core/end-loot.mjs";
@@ -203,7 +204,7 @@ export async function drawItems(uuid, draws) {
 
 // Explicit 2014 RollTable mapping takes precedence. Do not guess by translated title
 // or pick a different percentile if a licensed result is unavailable.
-async function magicDraw(behavior, letter, items, pending) {
+async function magicDraw(behavior, letter, items, pending, substitutions, resolve) {
   const roll = await rollTotal("1d100");
   const uuid = behavior.getFlag?.(MODULE_ID, "magicTables")?.[letter];
   const table = uuid ? await fromUuid(uuid).catch(() => null)
@@ -212,22 +213,28 @@ async function magicDraw(behavior, letter, items, pending) {
   if ( matches?.length === 1 ) {
     const result = matches[0];
     const link = result.documentUuid || linkedItemUuid(result.description);
-    const item = link && await fromPack(link);
-    if ( item ) { items.push(item); return; }
+    const item = link && await fromUuid(link).catch(() => null);
+    if ( item instanceof Item && isLegacyLink(item, link) ) { items.push(game.items.fromCompendium(item)); return; }
   }
-  const options = magicOptions(letter, roll);
-  const variant = options.length > 1 ? await rollTotal("1d" + options.length) : null;
-  const pick = options[(variant ?? 1) - 1];
-  if ( pick ) {
-    const bundle = await Promise.all([pick].flat().map(id => fromPack(itemUuid(SRD_EQUIPMENT, id))));
-    if ( bundle.every(Boolean) ) { items.push(...bundle); return; }
+  const faces = magicVariantFaces(letter, roll);
+  const variant = faces > 1 ? await rollTotal("1d" + faces) : null;
+  const draw = { table: letter, roll, variant };
+  const result = await resolve(draw);
+  if ( !result.items.length ) pending.push({ ...draw, name: result.name });
+  else {
+    for ( const item of result.items ) {
+      const data = game.items.fromCompendium(item);
+      if ( result.displayName ) data.name = result.displayName;
+      items.push(data);
+    }
+    if ( result.equivalent ) substitutions.push({ ...draw, name: result.name, replacement: result.items[0].name });
   }
-  pending.push({ table: letter, roll, variant });
 }
 
-async function notifyPending(actor, pending) {
-  const rolls = pending.map(p => p.table + " " + p.roll + (p.variant ? " (" + p.variant + ")" : "")).join(", ");
-  const message = game.i18n.format("DLO.Tables.MagicPending", { rolls });
+async function notifyMagic(actor, pending, key) {
+  const rolls = pending.map(p => p.table + " " + p.roll + (p.variant ? " (" + p.variant + ")" : "")
+    + " " + p.name + (p.replacement ? " → " + p.replacement : "")).join(", ");
+  const message = game.i18n.format(key, { rolls });
   const whisper = game.users.filter(u => u.isGM).map(u => u.id);
   if ( !whisper.length ) return;
   await ChatMessage.implementation.create({
@@ -243,6 +250,7 @@ export function rollContainer(behavior, actor) {
 async function rollContainerNow(behavior, actor) {
   const { table, draws, hoard } = behavior.system;
   const pending = [];
+  const substitutions = [];
   const items = [];
   let coins = {};
   if ( table && (draws > 0) ) items.push(...await drawItems(table, draws));
@@ -253,9 +261,10 @@ async function rollContainerNow(behavior, actor) {
     coins = await rollCoins(row.coins);
     const { valuable: treasure, magic } = hoardExtras(band, await rollTotal("1d100"));
     if ( treasure ) items.push(valuable(treasure.kind, { value: treasure.value, count: await rollTotal(treasure.dice) }));
+    const resolve = magic.length ? createMagicResolver() : null;
     for ( const [letter, dice] of magic ) {
       const count = dice ? await rollTotal(dice) : 1;
-      for ( let i = 0; i < count; i++ ) await magicDraw(behavior, letter, items, pending);
+      for ( let i = 0; i < count; i++ ) await magicDraw(behavior, letter, items, pending, substitutions, resolve);
     }
   }
 
@@ -276,7 +285,11 @@ async function rollContainerNow(behavior, actor) {
       .catch(e => log.error(`treasure rollback failed on ${behavior.uuid}: left rolled without its items`, e));
     throw err;
   }
-  if ( pending.length ) await notifyPending(actor, pending).catch(e => log.warn("Pending magic rolls", pending, e));
+  if ( pending.length ) await notifyMagic(actor, pending, "DLO.Tables.MagicPending")
+    .catch(e => log.warn("Pending magic rolls", pending, e));
+  if ( substitutions.length ) await notifyMagic(actor, substitutions, "DLO.Tables.MagicEquivalent")
+    .catch(e => log.warn("Substituted magic rolls", substitutions, e));
   if ( Object.keys(coins).length ) await actor.update({ "system.currency": addCoins(actor.system.currency, coins) });
-  return { items: items.map(i => i.name), coins, ...(pending.length ? { pendingMagic: pending } : {}) };
+  return { items: items.map(i => i.name), coins, ...(pending.length ? { pendingMagic: pending } : {}),
+    ...(substitutions.length ? { substitutions } : {}) };
 }

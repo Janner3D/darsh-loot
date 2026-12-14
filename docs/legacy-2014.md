@@ -1,4 +1,4 @@
-# DAS Legacy Loot & Trade 0.28.0
+# DAS Legacy Loot & Trade 0.29.0
 
 Release, 14 December 2026. See README for installation. The original package ID preserves existing flags and settings. No existing compendium, table, character or campaign conversion is required. Existing tables and authored activities retain their own data.
 
@@ -7,7 +7,7 @@ Release, 14 December 2026. See README for installation. The original package ID 
 - The module requires active Legacy Core and dnd5e Legacy rules. Modern worlds and Midi-QOL are excluded. Core remains responsible for spending action and bonus action budgets.
 - The default policy charges Use an Object once per source and turn for a body or chest. Free and closed settings remain available. Ground pickups and simple levers share the free interaction with Core key use, attributed manual door clicks and numbered Combat UI equipment changes. Fast Hands can cover an eligible action after the regular action is spent. The active GM records the turn in combat flags, including consecutive extra turns.
 - A manual door click requires a single controlled, owned token in reach on its turn. Scripted changes, ambiguous clicks and temporary equipment are intentionally excluded. Observers account for changes after they succeed. When no action remains the GM receives a warning and the external change stays in place.
-- Other modules can use `game.modules.get("darsh-loot").api.objectInteractions`. Await `preview(token)` for an estimate and `spend(token)` before the operation. Proceed only on `result?.ok`. Never double-charge an observed gesture. The GM can use `reset(token)` to restore only the free interaction.
+- Other modules should use `game.modules.get("dnd5e-combat").api.objectInteractions`. The Loot API forwards to Core for backward compatibility. Await `preview(token)` for an estimate and `spend(token)` before the operation. Proceed only on `result?.ok`. Never double-charge an observed gesture. The GM can use `reset(token)` to restore only the free interaction.
 - Legacy ability checks, tools and traps use native 2014 data. The GM supplies the trap activity. XP uses the [2014 encounter thresholds](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/building-combat-encounters) for each recipient.
 
 ## Undead
@@ -20,9 +20,20 @@ Select valid humanoid remains and cast [Animate Dead](https://roll20.net/compend
 
 The four 2014 CR bands use percentile hoard rolls and magic tables A through I. The [2014 hoard reference](https://www.rollfortwo.com/tools/loot-hoard-generator/) explains the rolls. The older theme preference does not change them. Existing merchant prices and overrides are preserved.
 
-The built-in SRD provides entries for 829 of 900 percentile positions. These positions have different frequencies in play. For a complete library, link your own d100 RollTables using the behavior flag `flags.darsh-loot.magicTables` with a mapping such as `{"A":"RollTable.<id>"}`. Alternatively set `flags.darsh-loot.magicTable` to a single letter on a world RollTable. Use one item document link per range. A matching custom item takes priority. Without a match the SRD is tried. Unresolved rolls remain on the behavior in `flags.darsh-loot.pendingMagic` and a whisper tells the GMs which results to supply. They are never silently rerolled.
+The built-in SRD provides entries for 829 of 900 percentile positions. These positions have different frequencies in play. For a complete library, link your own d100 RollTables using the behavior flag `flags.darsh-loot.magicTables` with a mapping such as `{"A":"RollTable.<id>"}`. Alternatively set `flags.darsh-loot.magicTable` to a single letter on a world RollTable. Use one item document link per range. A matching custom item takes priority. Without a match the automatic search below applies. Unresolved rolls remain on the behavior in `flags.darsh-loot.pendingMagic` and a whisper tells the GMs which results to supply. They are never silently rerolled.
 
-## Verification
+### Automatic treasure search
+
+After custom tables, Loot checks recognized official legacy packs, the 2014 SRD and then the GM's configured Item packs in order. Enter comma-separated collection IDs in the world setting `treasurePacks`, for example `world.treasure, my-module.items`. Use trusted packs. Explicit 2024 sources are excluded, but unmarked custom content can match by name. The 71 positions without bundled SRD results still require a source for exact matches.
+
+The optional `treasureEquivalent` setting allows a substitute of the same rarity and category when an exact single item is unavailable. It defaults to off. Unresolved rolls go privately to the GM.
+
+## Upgrade checks for 0.29.0
+
+An isolated GM and player upgraded from Core 0.304.0 and Loot 0.28.0 alongside Combat UI 0.45.0. The free interaction stayed spent across the upgrade. Native Item packs exercised mixed editions and substitutions. Official publisher metadata was simulated without commercial content.
+
+## Earlier 0.28.0 checks
+
 
 Foundry 14.370 and dnd5e 6.1.2 in a fresh loopback world. Foundry Setup installed the published Legacy Core 0.304.0 and Combat UI 0.45.0. Only these two packages and Loot were enabled. No production or hosted testing.
 

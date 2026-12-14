@@ -9,12 +9,12 @@
  */
 import { MODULE_ID, loc, setting } from "../shared.mjs";
 import { askForce, tellForced } from "./force.mjs";
-import { checkAccess, sourceRef, combatCost, payAction } from "./take.mjs";
+import { checkAccess, sourceRef, inObjectTurn, combatCost, payAction } from "./take.mjs";
 import { ensureStore } from "./containers.mjs";
 import { playForAll, SOUNDS } from "./feedback.mjs";
 import { canDeposit } from "../core/deposit.mjs";
 import { PHYSICAL_TYPES, clampCoins, coinsOf, takenQuantity, COINS_DRAG } from "../core/loot.mjs";
-import { inTurn, operation } from "../adapter/ledger.mjs";
+import { operation } from "../adapter/ledger.mjs";
 import { moveItemNow, moveCoinsNow, canHandOver, isPileRegion, pileTile, pileImage, COIN_PILE_IMG } from "../adapter/drop.mjs";
 import { CONTAINER_TYPE, sceneContainers } from "../adapter/container-behavior.mjs";
 import { containerSource } from "../adapter/sources.mjs";
@@ -152,7 +152,7 @@ async function handleDeposit(payload, { user }) {
   const store = await ensureStore(source.doc);
   if ( !store ) throw new Error(loc("Refus.Introuvable"));
 
-  const put = await inTurn([from, store], async () => {
+  const put = await inObjectTurn([from, store], looter, async pay => {
     cost = combatCost(source, looter, user, !!payload.force);
     // The turn has come: the container may be gone (a pile emptied meanwhile), the character's items read again.
     if ( !source.exists() ) throw new Error(loc("Refus.Introuvable"));
@@ -168,7 +168,7 @@ async function handleDeposit(payload, { user }) {
       if ( what.any ) out.coins = await moveCoinsNow(from, store, what.coins, { op });
       return out;
     });
-    if ( cost.spend && (result.names.length || Object.keys(result.coins).length) ) await payAction(cost, looter);
+    if ( cost.spend && (result.names.length || Object.keys(result.coins).length) ) await payAction(cost, looter, pay);
     return result;
   });
   const any = put.names.length || Object.keys(put.coins).length;

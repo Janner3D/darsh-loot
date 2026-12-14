@@ -59,6 +59,8 @@
         "All": "Public",
         "None": "No message"
       },
+      "TreasurePacks": {"Name": "Additional 2014 item packs", "Hint": "Enter trusted Item compendium IDs separated by commas in priority order. Check the ID with game.packs. Leave blank to use only official 2014 packs and the SRD."},
+      "TreasureEquivalent": {"Name": "Allow equivalent magic items", "Hint": "If an exact item is unavailable, allow a substitute of the same rarity and category. The GM receives a private message."},
       "AutoTreasure": {
         "Name": "Individual treasure (2014)",
         "Hint": "Roll individual treasure by challenge rating for humanoids and creatures with a treasure preference. Roll when distributing loot after combat or when first searching the body. Custom tables can still apply to other creatures."
@@ -284,6 +286,7 @@
       }
     },
     "Tables": {
+      "MagicEquivalent": "Equivalent treasure awarded. {rolls}",
       "MagicPending": "Resolve the following 2014 magic item rolls manually. {rolls}",
       "Folder": "Loot — tables",
       "Nothing": "(nothing)",
@@ -917,7 +920,7 @@
     },
     "Macro": {
       "ConvertItemPiles": {
-        "NeedModule": "Enable DAS Legacy Loot & Trade (darsh-loot) 0.28.0 or later.",
+        "NeedModule": "Enable DAS Legacy Loot & Trade (darsh-loot) 0.29.0 or later.",
         "GMOnly": "GM only.",
         "Title": "Import Item Piles merchants",
         "Intro": "“Report” changes nothing: it lists the merchants that would be imported.",
@@ -1620,7 +1623,7 @@
       "ForcedWhat": "{who} put something in {container}"
     },
     "Legacy": {
-      "Standby": "DAS Legacy Loot & Trade requires DAS Legacy Core 0.304.0 or later, Legacy (2014) rules, and Midi-QOL disabled."
+      "Standby": "DAS Legacy Loot & Trade requires DAS Legacy Core 0.305.0 or later, Legacy (2014) rules, and Midi-QOL disabled."
     }
   },
   "TYPES": {

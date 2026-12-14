@@ -12,8 +12,7 @@
  *   partir), macro (chez le MJ, ou chez celui qui actionne). À bascule, le retour inverse chaque action ; un piège ne repart pas.
  */
 import { MODULE_ID, loc, log, sceneSetting } from "../shared.mjs";
-import { inTurn } from "../adapter/ledger.mjs";
-import { askGM, requireObjectCost, spendObject } from "./take.mjs";
+import { askGM, inObjectTurn, requireObjectCost, spendObject } from "./take.mjs";
 import { feedbackCard, playForAll, SOUNDS } from "./feedback.mjs";
 import { fireTrap, trapGate, trapArmed } from "./traps.mjs";
 import { executeMacro } from "./zones.mjs";
@@ -116,10 +115,10 @@ async function handleActuate({ region: regionUuid, looter: looterUuid }, { user 
     const needsReach = traps.length || mechanisms.some(b => b.system.reach);
     if ( needsReach && (regionDistance(looter, region) > sceneSetting("reach", looter.parent)) ) throw new Error(loc("Refus.Loin"));
   }
-  return inTurn([looter?.actor], async () => {
+  return inObjectTurn([looter?.actor], looter, async pay => {
     const cost = looter ? requireObjectCost(looter, true) : {};
     const outcome = await actuateHere(region, looter, { mechanisms, traps, via });
-    if ( outcome.did ) await spendObject(cost, { queued: true });
+    if ( outcome.did ) await spendObject(cost, { pay });
     return outcome;
   });
 }

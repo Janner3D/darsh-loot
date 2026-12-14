@@ -137,6 +137,14 @@ export function registerSettings() {
     scope: "world", config: true, type: String, default: "all",
     choices: { all: "DLO.Settings.WhoLoots.All", gm: "DLO.Settings.WhoLoots.GM" }
   });
+  game.settings.register(MODULE_ID, "treasurePacks", {
+    name: "DLO.Settings.TreasurePacks.Name", hint: "DLO.Settings.TreasurePacks.Hint",
+    scope: "world", config: true, type: String, default: ""
+  });
+  game.settings.register(MODULE_ID, "treasureEquivalent", {
+    name: "DLO.Settings.TreasureEquivalent.Name", hint: "DLO.Settings.TreasureEquivalent.Hint",
+    scope: "world", config: true, type: Boolean, default: false
+  });
   game.settings.register(MODULE_ID, "autoTreasure", {
     name: "DLO.Settings.AutoTreasure.Name", hint: "DLO.Settings.AutoTreasure.Hint",
     scope: "world", config: true, type: Boolean, default: true

@@ -59,6 +59,8 @@
         "All": "Public",
         "None": "Aucun message"
       },
+      "TreasurePacks": {"Name": "Recueils d’objets 2014 supplémentaires", "Hint": "Saisissez les identifiants de recueils d’objets fiables par ordre de priorité, séparés par des virgules. Laissez vide pour les recueils officiels de 2014 et le SRD."},
+      "TreasureEquivalent": {"Name": "Autoriser les objets magiques équivalents", "Hint": "À défaut de correspondance exacte, autorise un objet de même rareté et catégorie. Le MJ reçoit un message privé."},
       "AutoTreasure": {
         "Name": "Trésor individuel (2014)",
         "Hint": "Déterminez le trésor des humanoïdes et des créatures ayant une préférence de trésor selon leur FP. Le jet a lieu au partage du butin après le combat ou à la première fouille du corps. Les tables personnalisées restent disponibles pour les autres créatures."
@@ -284,6 +286,7 @@
       }
     },
     "Tables": {
+      "MagicEquivalent": "Trésor équivalent accordé. {rolls}",
       "MagicPending": "Résolvez manuellement ces jets d’objets magiques de 2014. {rolls}",
       "Folder": "Butin — tables",
       "Nothing": "(rien)",
@@ -917,7 +920,7 @@
     },
     "Macro": {
       "ConvertItemPiles": {
-        "NeedModule": "Activez DAS Legacy Loot & Trade (darsh-loot) 0.28.0 ou une version ultérieure.",
+        "NeedModule": "Activez DAS Legacy Loot & Trade (darsh-loot) 0.29.0 ou une version ultérieure.",
         "GMOnly": "Réservé au MJ.",
         "Title": "Reprise des marchands d'Item Piles",
         "Intro": "« Rapport » ne modifie rien : il dit quels marchands seraient repris.",
@@ -1620,7 +1623,7 @@
       "ForcedWhat": "{who} a rangé quelque chose dans {container}"
     },
     "Legacy": {
-      "Standby": "DAS Legacy Loot & Trade nécessite DAS Legacy Core 0.304.0 ou une version ultérieure, les règles Legacy (2014) et la désactivation de Midi-QOL."
+      "Standby": "DAS Legacy Loot & Trade nécessite DAS Legacy Core 0.305.0 ou une version ultérieure, les règles Legacy (2014) et la désactivation de Midi-QOL."
     }
   },
   "TYPES": {

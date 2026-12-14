@@ -1,8 +1,8 @@
 {
   "id": "darsh-loot",
   "title": "DAS Legacy · Loot & Trade (2014)",
-  "description": "Loot, merchants, traps, rewards and exchanges for dnd5e Legacy rules with DAS Legacy Core 0.304.0 or later.",
-  "version": "0.28.0",
+  "description": "Loot, merchants, traps, rewards and exchanges for dnd5e Legacy rules with DAS Legacy Core 0.305.0 or later.",
+  "version": "0.29.0",
   "authors": [
     {
       "name": "Darshyne"
@@ -32,7 +32,7 @@
         "id": "dnd5e-combat",
         "type": "module",
         "compatibility": {
-          "minimum": "0.304.0"
+          "minimum": "0.305.0"
         }
       }
     ],

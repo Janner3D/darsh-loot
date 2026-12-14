@@ -1,6 +1,6 @@
 # DAS Legacy Loot & Trade (2014)
 
-Release 0.28.0 based on [Darshyne's Loot & Trade](https://github.com/Darshyne/darsh-loot). This fork uses the original module ID to preserve your existing settings and references. See [edition details and test notes](docs/legacy-2014.md).
+Release 0.29.0 based on [Darshyne's Loot & Trade](https://github.com/Darshyne/darsh-loot). This fork uses the original module ID to preserve your existing settings and references. See [edition details and test notes](docs/legacy-2014.md).
 
 Part of **Darshyne's Automation Suite (DAS)**. Loot and trade for **Foundry VTT V14** and **dnd5e 6.x**. Its windows wear the dnd5e system's own look and follow
 each user's light or dark theme. It brings:
@@ -52,7 +52,7 @@ each user's light or dark theme. It brings:
 
 ## Installation
 
-1. Back up your world. Use Foundry 14, dnd5e 6.x and [DAS Legacy Core](https://github.com/Janner3D/dnd5e-combat/releases/latest/download/module.json) 0.304.0. Select Legacy rules and disable Midi-QOL, Item Piles and its dnd5e add-on. [Legacy Combat UI](https://github.com/Janner3D/darsh-dnd-ui/releases/latest/download/module.json) is optional.
+1. Back up your world. Use Foundry 14, dnd5e 6.x and [DAS Legacy Core](https://github.com/Janner3D/dnd5e-combat/releases/latest/download/module.json) 0.305.0. Select Legacy rules and disable Midi-QOL, Item Piles and its dnd5e add-on. [Legacy Combat UI](https://github.com/Janner3D/darsh-dnd-ui/releases/latest/download/module.json) is optional.
 2. In Foundry Setup, choose Add-on Modules, then Install Module. Paste the [Loot & Trade manifest](https://github.com/Janner3D/darsh-loot/releases/latest/download/module.json).
 
 ```
@@ -83,3 +83,7 @@ This work includes material from the System Reference Document 5.2 ("SRD 5.2") b
 available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0
 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. This module is not
 affiliated with, nor endorsed by, Wizards of the Coast.
+
+## Treasure sources and turn costs
+
+Core 0.305.0 shares the 2014 object interaction across Loot, doors and Combat UI equipment sets. The GM can configure additional item compendiums and opt into equivalent treasure. See the [setup and integration guide](docs/legacy-2014.md).
