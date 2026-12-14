@@ -52,7 +52,9 @@ function bench(scene, origin) {
   const G = scene.grid.size;
   const created = { Token: [], Region: [], Wall: [], actors: [], combats: [] };
   const checks = [];
+  const previousActors = new Set(game.actors.keys());
   const b = {
+    previousActors, storeRefs: new Set(),
     scene, G, created, checks, sounds: [],
     expect(ok, label) { checks.push({ ok: !!ok, label }); return !!ok; },
     note(label) { checks.push({ ok: true, label, note: true }); },
@@ -101,11 +103,14 @@ async function cleanup(b) {
   // La région posée sous un token piège part avec lui (le module la retire) : on ne retire que celles qui restent ensuite.
   await sleep(1000);
   const auto = scene.regions.filter(r => created.Token.includes(r.getFlag(MODULE_ID, "trapToken"))).map(r => r.id);
-  const testStores = new Set(created.Region.flatMap(id => scene.regions.get(id)?.behaviors.map(x => x.uuid) ?? []));
+  const testStores = b.storeRefs;
+  for ( const id of created.Region ) {
+    for ( const behavior of scene.regions.get(id)?.behaviors ?? [] ) testStores.add(behavior.uuid);
+  }
   const regions = [...new Set([...created.Region, ...auto])].filter(id => scene.regions.has(id));
   if ( regions.length ) await scene.deleteEmbeddedDocuments("Region", regions).catch(() => {});
   // Coffres créés pour les régions d'essai.
-  const stores = game.actors.filter(a => testStores.has(a.getFlag(MODULE_ID, "containerOf")) && !fromUuidSync(a.getFlag(MODULE_ID, "containerOf"), { strict: false }));
+  const stores = game.actors.filter(a => !b.previousActors.has(a.id) && testStores.has(a.getFlag(MODULE_ID, "containerOf")) && !fromUuidSync(a.getFlag(MODULE_ID, "containerOf"), { strict: false }));
   const walls = created.Wall.filter(id => scene.walls.has(id));
   if ( walls.length ) await scene.deleteEmbeddedDocuments("Wall", walls).catch(() => {});
   const actors = [...new Set([...created.actors, ...stores.map(a => a.id)])].filter(id => game.actors.has(id));
@@ -795,9 +800,9 @@ const tracesAfter = since => messagesAfter(since, m => !!m.getFlag(MODULE_ID, "o
 /** The value of a purse in copper. */
 const inCp = actor => purseValue(actor.system.currency);
 /** Makes the next `update` of this document fail like a server error, once: what a write that breaks half-way looks like. */
-function failNextUpdate(doc) {
+function failNextUpdate(doc, onFail=null) {
   const real = doc.update;
-  doc.update = async function() { doc.update = real; throw new Error("selftest: simulated server error"); };
+  doc.update = async function() { doc.update = real; onFail?.(); throw new Error("selftest: simulated server error"); };
   return () => { doc.update = real; };
 }
 /** A non-GM user to send requests as (the GM client only checks rights for those); null if the world has none. */
@@ -1265,9 +1270,18 @@ async function dropCoinsPart(b) {
   // A write that fails: the coins are back, and the pile created for them does not stay.
   await actor.update({ "system.currency": { gp: 3, sp: 0 } });
   since = Date.now() - 1;
-  const restore = failNextUpdate(actor);
-  const failed = await requestDropCoins(actor, b.center(0, 1), { gp: 3 });
-  restore();
+  // A failed write removes the temporary pile before mark() can record its store.
+  const spot = b.pt(0, 1);
+  const restore = failNextUpdate(actor, () => {
+    for ( const region of mine() ) {
+      const { x, y } = region.bounds;
+      if ( x < spot.x || x >= spot.x + b.G || y < spot.y || y >= spot.y + b.G ) continue;
+      for ( const behavior of region.behaviors ) b.storeRefs.add(behavior.uuid);
+    }
+  });
+  let failed;
+  try { failed = await requestDropCoins(actor, b.center(0, 1), { gp: 3 }); }
+  finally { restore(); }
   await sleep(1000);
   await mark();
   b.expect(failed === null && purse(actor).gp === 3 && mine().length === 1, `the purse cannot be written: the 3 gp are back and no empty pile stays (${purse(actor).gp} gp, ${mine().length} pile)`);
@@ -1282,6 +1296,7 @@ async function dropCoinsPart(b) {
   b.expect(!!far && cells <= 2, `asked five squares away: the pile is next to the character (${cells?.toFixed(1)} squares)`);
 
   // Taken back: an emptied pile disappears.
+  b.storeRefs.add(pile.behaviors.contents[0].uuid);
   await requestTake(containerSource(pile.behaviors.contents[0]), dropper, { coins: true });
   await sleep(800);
   b.expect(!b.scene.regions.has(pile.id) && purse(actor).gp === 12, `the coins taken back: the pile is gone (${purse(actor).gp} gp)`);
@@ -1446,6 +1461,7 @@ async function tileFollow(b) {
   } else b.note("SRD torch not found: the pile is not played");
 
   // Deleting the region still takes the tile with it; the extra level leaves last.
+  for ( const behavior of region.behaviors ) b.storeRefs.add(behavior.uuid);
   await region.delete();
   await sleep(800);
   b.expect(!scene.tiles.has(tile.id), "deleting the zone still deletes its tile");
