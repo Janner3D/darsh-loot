@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import {
-  hasTreasure, individualRow, splitValue, shapeTreasure, toCoins, pickRange, POCKETS, shortName, linkedItemUuid
+  HOARDS, RARITY, rarityFor, themeFor, hasTreasure, individualRow, splitValue, shapeTreasure, toCoins, pickRange, POCKETS, shortName, linkedItemUuid
 } from "../module/scripts/core/treasure.mjs";
 
 describe("préférences de trésor", () => {
@@ -14,15 +14,22 @@ describe("préférences de trésor", () => {
   });
 });
 
-describe("trésor individuel par FP (DMG 2024)", () => {
-  it("les quatre lignes", () => {
-    expect(individualRow(0.125)).toMatchObject({ dice: "3d6", mult: 1, denom: "gp" });
-    expect(individualRow(4)).toMatchObject({ dice: "3d6" });
-    expect(individualRow(5)).toMatchObject({ dice: "2d8", mult: 10, denom: "gp" });
-    expect(individualRow(16)).toMatchObject({ dice: "2d10", mult: 10, denom: "pp" });
-    expect(individualRow(30)).toMatchObject({ dice: "2d8", mult: 100, denom: "pp" });
+describe("2014 individual treasure", () => {
+  it("uses the CR and percentile, including mixed denominations", () => {
+    expect(individualRow(0.125, 30)).toEqual({ cp: "5d6" });
+    expect(individualRow(4, 31)).toEqual({ sp: "4d6" });
+    expect(individualRow(5, 10)).toEqual({ cp: "4d6 * 100", ep: "1d6 * 10" });
+    expect(individualRow(16, 75)).toEqual({ gp: "2d6 * 100", pp: "1d6 * 10" });
+    expect(individualRow(30, 100)).toEqual({ gp: "1d6 * 1000", pp: "2d6 * 100" });
+    expect(individualRow(undefined, 100)).toEqual({ pp: "1d6" });
+    expect(hasTreasure([], "humanoid")).toBe(true);
+    expect(hasTreasure([], "beast")).toBe(false);
   });
-  it("un FP absent compte comme 0", () => expect(individualRow(undefined).dice).toBe("3d6"));
+  it("covers every percentile", () => {
+    for ( const cr of [0, 5, 11, 17] ) for ( let roll = 1; roll <= 100; roll++ ) {
+      expect(Object.keys(individualRow(cr, roll)).length).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe("forme du trésor", () => {
@@ -56,7 +63,7 @@ describe("forme du trésor", () => {
 describe("poches", () => {
   it("4 chances sur 10 de rien, une babiole sur 10", () => {
     expect(pickRange(POCKETS, 3).items).toEqual([]);
-    expect(pickRange(POCKETS, 7).items.map(i => i.id)).toEqual(["phbagTorch000000", "phbagTinderbox00"]);
+    expect(pickRange(POCKETS, 7).items.map(i => i.id)).toEqual(["BnOCLuNWhVvzHLjl", "DNOSEAvF4Oh1DlWy"]);
     expect(pickRange(POCKETS, 10).trinket).toBe(true);
   });
   it("chaque valeur du d10 a sa ligne, et une seule", () => {
@@ -74,27 +81,25 @@ describe("résultats de table en texte", () => {
     expect(shortName("(tout entre parenthèses)")).toBe("(tout entre parenthèses)");
   });
   it("lien vers un objet", () => {
-    expect(linkedItemUuid("@UUID[Compendium.dnd-dungeon-masters-guide.equipment.Item.dmgPipeOfSmokeMo]{Pipe}"))
-      .toBe("Compendium.dnd-dungeon-masters-guide.equipment.Item.dmgPipeOfSmokeMo");
+    expect(linkedItemUuid("@UUID[Compendium.dnd5e.items.Item.BnOCLuNWhVvzHLjl]{Torch}"))
+      .toBe("Compendium.dnd5e.items.Item.BnOCLuNWhVvzHLjl");
     expect(linkedItemUuid("@UUID[Compendium.x.equipment.Item.dmgRingOfResista.Activity.abc]{Ring}")).toBeNull();
     expect(linkedItemUuid("Un simple texte")).toBeNull();
   });
 });
 
-import { HOARDS, RARITY, rarityFor, themeFor } from "../module/scripts/core/treasure.mjs";
 
-describe("trésor de repaire (DMG 2024)", () => {
-  it("les quatre lignes", () => {
-    expect(HOARDS[0]).toEqual({ dice: "2d4", mult: 100, magic: "1d4 - 1" });
-    expect(HOARDS[17]).toEqual({ dice: "6d10", mult: 10000, magic: "1d6" });
+describe("2014 hoards with optional SRD rewards", () => {
+  it("uses multiple currencies at each tier", () => {
+    expect(HOARDS[0].coins).toEqual({ cp: "6d6 * 100", sp: "3d6 * 100", gp: "2d6 * 10" });
+    expect(HOARDS[17].coins).toEqual({ gp: "12d6 * 1000", pp: "8d6 * 1000" });
   });
-  it("rareté des objets magiques par d100", () => {
-    expect(rarityFor(0, 54)).toBe("common");
-    expect(rarityFor(0, 55)).toBe("uncommon");
-    expect(rarityFor(0, 100)).toBe("rare");
-    expect(rarityFor(5, 99)).toBe("veryRare");
-    expect(rarityFor(11, 94)).toBe("legendary");
-    expect(rarityFor(17, 1)).toBe("rare");
+  it("limits random item rarity by tier", () => {
+    expect(rarityFor(0, 1)).toBe("common");
+    expect(rarityFor(0, 100)).toBe("uncommon");
+    expect(rarityFor(5, 100)).toBe("rare");
+    expect(rarityFor(11, 100)).toBe("veryRare");
+    expect(rarityFor(17, 100)).toBe("legendary");
   });
   it("chaque tranche couvre le d100 jusqu'à 100", () => {
     for ( const rows of Object.values(RARITY) ) expect(rows.at(-1)[0]).toBe(100);
@@ -104,5 +109,29 @@ describe("trésor de repaire (DMG 2024)", () => {
     expect(themeFor("any", 1)).toBe("arcana");
     expect(themeFor("any", 4)).toBe("relics");
     expect(themeFor("individual", 2)).toBe("armaments");
+  });
+});
+
+describe("2014 equipment pack", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("draws an SRD item and values the extra treasure without requiring paid books", async () => {
+    const { rollContainer } = await import("../module/scripts/adapter/treasure.mjs");
+    const pack = { getIndex: async () => [{ _id: "ytlsBjYsZ7OBSEBs", type: "consumable", system: { rarity: "common" } }] };
+    const game = { packs: new Map([["dnd5e.items", pack]]), items: { fromCompendium: i => ({ name: i.name }) },
+      i18n: { localize: key => key } };
+    vi.stubGlobal("game", game);
+    vi.stubGlobal("foundry", { utils: { mergeObject: Object.assign } });
+    class Item { name = "Potion"; }
+    vi.stubGlobal("Item", Item);
+    const resolve = vi.fn(async () => new Item());
+    vi.stubGlobal("fromUuid", resolve);
+    const results = [2000, 1200, 80, 60, 1, 2, 10, 1];
+    vi.stubGlobal("Roll", class { async evaluate() { return { total: results.shift() }; } });
+    const actor = { system: { currency: { sp: 20 } }, createEmbeddedDocuments: vi.fn(), update: vi.fn() };
+    const chest = { system: { hoard: "0", theme: "arcana" }, update: vi.fn() };
+    const result = await rollContainer(chest, actor);
+    expect(resolve).toHaveBeenCalledWith("Compendium.dnd5e.items.Item.ytlsBjYsZ7OBSEBs");
+    expect(result.items).toEqual(["DLO.Tables.Gem", "DLO.Tables.Gem", "Potion"]);
+    expect(actor.update).toHaveBeenCalledWith({ "system.currency": expect.objectContaining({ cp: 2000, sp: 1220, gp: 80 }) });
   });
 });

@@ -4,9 +4,9 @@
  * World setting `combatLoot`:
  *  - `off`: as before 0.25.0 — corpses, chests and ground piles are closed while a combat runs;
  *  - `free`: they open in combat, taking costs nothing;
- *  - `action` (default): they open in combat; **taking** from a corpse or a chest is the Utilize action of the 2024 rules (rummaging
+ *  - `action` (default): they open in combat; **taking** from a corpse or a chest uses the 2014 Use an Object action by Loot policy (rummaging
  *    through a body or a chest is more than the one free object interaction of the turn), spent through the Core's turn budget
- *    (`api.budget`), once per turn and per source. Picking something up from a ground pile stays free (« pick up a dropped axe » is
+ *    (`api.budget`), once per turn and per source. The first ground pickup or simple lever interaction is free (« pick up a dropped axe » is
  *    the free object interaction). Looking (opening the window) is always free. A character who is not in the combat pays nothing.
  *
  * Trading with a merchant and pickpocketing stay out of combat, whatever this setting says.
@@ -27,14 +27,14 @@ export function lootableInCombat(mode, kind) {
 }
 
 /**
- * What taking from a source costs in combat: `"action"` or null (free).
+ * What taking from a source costs in combat: an action, a simple interaction, or null (free).
  * @param {{ mode: string, kind: string, pile?: boolean, fighting?: boolean }} what
  *   `pile`: the container is a ground pile; `fighting`: the looter is a combatant of the running combat.
  */
 export function takeCost({ mode, kind, pile=false, fighting=false }={}) {
   if ( !fighting || (combatLootMode(mode) !== "action") ) return null;
   if ( kind === "corpse" ) return "action";
-  if ( kind === "container" ) return pile ? null : "action";
+  if ( kind === "container" ) return pile ? "interaction" : "action";
   return null;
 }
 
@@ -50,4 +50,12 @@ export function paidKey(combat, actorId, sourceUuid) {
  */
 export function reservedInCombat({ endLootOn=false, inStartedCombat=false, playerOwned=false, released=false }={}) {
   return !!endLootOn && !!inStartedCombat && !playerOwned && !released;
+}
+
+/** In v14 a combatant may inherit its scene without storing sceneId. */
+export function includesToken(combat, token) {
+  const sceneId = token?.parent?.id;
+  if ( !sceneId || !token.id ) return false;
+  return combat.combatants.some(cb => cb.tokenId === token.id
+    && (cb.sceneId ?? cb.token?.parent?.id ?? combat.scene?.id) === sceneId);
 }

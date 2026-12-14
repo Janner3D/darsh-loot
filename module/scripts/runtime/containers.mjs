@@ -4,9 +4,9 @@
  */
 import { MODULE_ID, loc, log, setting } from "../shared.mjs";
 import { route } from "./router.mjs";
-import { askGM, checkAccess, sourceRef } from "./take.mjs";
+import { askGM, checkAccess, sourceRef, requireObjectCost, spendObject } from "./take.mjs";
 import { CONTAINER_TYPE, registerContainerBehavior, containerSounds } from "../adapter/container-behavior.mjs";
-import { keyItem } from "../adapter/dnd5e.mjs";
+import { keyItem, hasThievesTools } from "../adapter/dnd5e.mjs";
 import { resolveSource } from "../adapter/sources.mjs";
 import { rollContainer } from "../adapter/treasure.mjs";
 import { trapGate, springTrap } from "./traps.mjs";
@@ -166,7 +166,7 @@ export async function requestUnlock(source, looter, method) {
   if ( method === "pick" ) {
     // 0.17.2 (règles DAS du 2026-10-27) : le verdict n'arrive qu'après la fin des dés 3D.
     const known = new Set(game.messages.keys());
-    const rolls = await looter.actor.rollToolCheck({ tool: "thief", target: source.doc.system.dc }, { configure: false });
+    const rolls = await looter.actor.rollToolCheck({ tool: "thief", ability: "dex", target: source.doc.system.dc }, { configure: false });
     const total = rolls?.[0]?.total;
     if ( total === undefined ) return null;
     await waitForDice(newRollMessage(known));
@@ -188,7 +188,13 @@ async function handleUnlock(payload, { user }) {
   let ok = false;
   if ( payload.method === "gm" ) ok = user.isGM;
   else if ( payload.method === "key" ) ok = !!keyItem(looter.actor, behavior.system.key);
-  else if ( payload.method === "pick" ) ok = Number(payload.total) >= behavior.system.dc;
+  else if ( payload.method === "pick" ) {
+    if ( !user.isGM && !hasThievesTools(looter.actor) ) throw new Error(loc("Lock.NoWay"));
+    ok = Number(payload.total) >= behavior.system.dc;
+  }
+  if ( payload.method === "pick" || (ok && payload.method === "key") ) {
+    await spendObject(requireObjectCost(looter, payload.method === "key"));
+  }
   // 0.16.0 : coffre piégé — la serrure qui résiste (crochetage raté) ou le couvercle qui s'ouvre font partir le piège, s'il est
   // réglé pour ce moment.
   if ( !ok ) {

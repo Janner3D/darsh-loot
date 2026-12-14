@@ -45,7 +45,7 @@ export class TrapZoneType extends foundry.data.regionBehaviors.RegionBehaviorTyp
     hidden.fields.enabled.initial = true;
     return {
       label: new fields.StringField({ required: true, blank: true, initial: "" }),
-      // L'acteur qui « lance » le piège (un piège du DMG 2024, ou fait main) et l'activité utilisée (vide : la première).
+      // L'acteur qui « lance » le piège (un piège configuré, ou fait main) et l'activité utilisée (vide : la première).
       actor: new fields.DocumentUUIDField({ type: "Actor", nullable: true, initial: null }),
       activity: new fields.StringField({ required: true, blank: true, initial: "" }),
       // Le déclencheur : une autre région de la scène (la dalle), ou cette région (vide).

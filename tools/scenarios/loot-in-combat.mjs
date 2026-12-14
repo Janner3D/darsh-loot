@@ -1,6 +1,6 @@
 /**
  * 0.25.0 (2026-12-06, user's decision after Ceddy's report « cannot pick up items during combat ») — looting during a combat, world
- * setting `combatLoot` (default « taking costs the Utilize action »). Played on the bench: GM client, and the real player client.
+ * setting `combatLoot` (default « taking costs the Use an Object action »). Played on the bench: GM client, and the real player client.
  * On a temporary ACTIVE scene, « claude player »'s character, a dead goblin (a scimitar, a dagger, 5 gp) and a live goblin, in a
  * started combat on the character's turn:
  *  1. the player's right-click menu on the corpse offers « Search the body » (it was hidden in combat before 0.25.0);
@@ -14,7 +14,7 @@
  * Run with the Core's runner (on the bench: `npm run banc:passe -- --module darsh-loot "<worktree>" "<this path>"`).
  */
 export default {
-  name: "loot — 0.25.0: looting during combat (Utilize action once per source and turn, piles free, setting off)",
+  name: "loot — 0.25.0: looting during combat (Use an Object action once per source and turn, piles free, setting off)",
   players: true,
 
   async run(ctx) {
@@ -133,7 +133,7 @@ export default {
     const r2 = await take(corpse("g1"), ["DAS test scimitar"]);
     ctx.expect(r2?.ok && (await has("DAS test scimitar")) === 1, `the scimitar is taken in combat (${JSON.stringify(r2)})`);
     const after2 = await issues();
-    ctx.expect(after2?.includes("noAction"), `taking from the corpse spent the Utilize action (${JSON.stringify(after2)})`);
+    ctx.expect(after2?.includes("noAction"), `taking from the corpse spent the Use an Object action (${JSON.stringify(after2)})`);
 
     // 3. The dagger, same corpse, same turn: free.
     const r3 = await take(corpse("g1"), ["DAS test dagger"]);

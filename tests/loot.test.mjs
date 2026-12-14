@@ -1,6 +1,5 @@
-import { canLeaveOwner } from "../module/scripts/core/loot.mjs";
 import { describe, it, expect } from "vitest";
-import { isCorpse, gearEntries, coinsOf, addCoins, hasLoot, stackTarget, edgeDistance } from "../module/scripts/core/loot.mjs";
+import { canLeaveOwner, isCorpse, gearEntries, coinsOf, addCoins, hasLoot, stackTarget, edgeDistance } from "../module/scripts/core/loot.mjs";
 
 describe("isCorpse", () => {
   it("un PNJ mort", () => expect(isCorpse({ actorType: "npc", statuses: ["dead"] })).toBe(true));

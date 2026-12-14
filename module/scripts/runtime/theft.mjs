@@ -64,7 +64,7 @@ export async function requestSteal(source, thief, itemId) {
     if ( !answer.ok ) return refuse(thief, loc("Steal.ApprovalRefused"));
   }
   const known = new Set(game.messages.keys());
-  const rolls = await thief.actor.rollSkill({ skill: "slt" }, { configure: false });
+  const rolls = await thief.actor.rollSkill({ skill: "slt", ability: "dex" }, { configure: false });
   const total = rolls?.[0]?.total;
   if ( total === undefined ) return null;
   // 0.17.2 (règles DAS du 2026-10-27) : le verdict n'arrive qu'après la fin des dés 3D.
@@ -249,7 +249,7 @@ export async function npcSteal({ thief, victim, itemId="random", allowCombat=fal
 
   if ( total === null ) {
     // Jet secret sans message (un jet « MJ seul » se voit quand même chez les joueurs, masqué) : le total va dans le bilan du MJ.
-    const rolls = await thief.actor.rollSkill({ skill: "slt" }, { configure: false }, { create: false });
+    const rolls = await thief.actor.rollSkill({ skill: "slt", ability: "dex" }, { configure: false }, { create: false });
     total = rolls?.[0]?.total;
     if ( total === undefined ) return { ok: null, reason: "no roll" };
     // Règle DAS : le verdict attend la fin des dés 3D, qui roulent chez le MJ seul.

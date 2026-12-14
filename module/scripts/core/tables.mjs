@@ -1,45 +1,40 @@
-/**
- * Tables génériques de conteneurs (SPEC §3.2) : données pures, créées dans le monde par `api.createTables()` (le MJ
- * les modifie ensuite à sa guise). `id` : objet du pack `dnd-players-handbook.equipment` (le même id dans `dnd5e.equipment24`, le SRD
- * 2024, sans le PHB) ; sans `id`, la case ne donne
- * rien. Testé par tests/tables.test.mjs (chaque valeur du dé a sa case, identifiants de 16 caractères).
- */
+/** Original container rolls with 2014 SRD item IDs from dnd5e.items. */
 export const GENERIC_TABLES = [
   { key: "chest", formula: "1d20", img: "icons/containers/chest/chest-reinforced-steel-oak-tan.webp", results: [
-    [1, 4], [5, 6, "phbagRations0000"], [7, 7, "phbagTorch000000"], [8, 8, "phbagCandle00000"],
-    [9, 9, "phbagRope0000000"], [10, 10, "phbagBlanket0000"], [11, 11, "phbagClothesTrav"], [12, 12, "phbagClothesFine"],
-    [13, 13, "phbagBook0000000"], [14, 14, "phbagLamp0000000"], [15, 15, "phbwepDagger0000"], [16, 16, "phbagPotionofHea"],
-    [17, 17, "phbagPerfume0000"], [18, 18, "phbagManacles000"], [19, 19, "phbagCantripScro"], [20, 20, "phbagSpellScroll"]
+    [1, 4], [5, 6, "f4w4GxBi0nYXmhX4"], [7, 7, "BnOCLuNWhVvzHLjl"], [8, 8, "0NoBBP3MMkvJlwZY"],
+    [9, 9, "QXmaarJ4X8P0C1HV"], [10, 10, "419eNv7xp2p7Xlo5"], [11, 11, "SsAmWV6YBqeOFihT"], [12, 12, "3OXueEpvDDCVfGFA"],
+    [13, 13, "RMi9efrW9ouHVLI2"], [14, 14, "qMzHmlmha8qMDnEF"], [15, 15, "0E565kQUBmndJ1a2"], [16, 16, "ytlsBjYsZ7OBSEBs"],
+    [17, 17, "uuh4UH3Jx5CsFjdA"], [18, 18, "tWJLHIL6ZIZUez9k"], [19, 19, "rQ6sO7HDWzqMhSI3"], [20, 20, "9GSfMg0VOA2b4uFN"]
   ] },
   { key: "barrel", formula: "1d20", img: "icons/containers/barrels/barrel-oak-banded-tan.webp", results: [
-    [1, 10], [11, 14, "phbagRations0000"], [15, 16, "phbagOil00000000"], [17, 17, "phbagJug00000000"],
-    [18, 18, "phbagTorch000000"], [19, 19, "phbagRope0000000"], [20, 20, "phbagAlchemistsF"]
+    [1, 10], [11, 14, "f4w4GxBi0nYXmhX4"], [15, 16, "psoZaItkOScMVaHL"], [17, 17, "0ZBWwjFz3nIAXMLW"],
+    [18, 18, "BnOCLuNWhVvzHLjl"], [19, 19, "QXmaarJ4X8P0C1HV"], [20, 20, "FvNOwWbh5FXyX4xe"]
   ] },
   { key: "crate", formula: "1d20", img: "icons/containers/boxes/crate-reinforced-brown.webp", results: [
-    [1, 6], [7, 8, "phbamoArrows0000"], [9, 9, "phbamoBolts00000"], [10, 10, "phbamoBulletsSli"],
-    [11, 11, "phbagRope0000000"], [12, 12, "phbagCrowbar0000"], [13, 13, "phbagShovel00000"], [14, 14, "phbagHuntingTrap"],
-    [15, 15, "phbagCaltrops000"], [16, 16, "phbagBallBearing"], [17, 17, "phbagTent0000000"], [18, 18, "phbagChain000000"],
-    [19, 19, "phbwepSpear00000"], [20, 20, "phbagHealersKit0"]
+    [1, 6], [7, 8, "3c7JXOzsv55gqJS5"], [9, 9, "SItCnYBqhzqBoaWG"], [10, 10, "z9SbsMIBZzuhZOqT"],
+    [11, 11, "QXmaarJ4X8P0C1HV"], [12, 12, "V5UAjT3ed6sDNtgm"], [13, 13, "qWlXDEgqdmdZWoab"], [14, 14, "LiOD83I4MIZlpoQQ"],
+    [15, 15, "8tvhh5wqG5FRh3Sf"], [16, 16, "3YSUIp4eFo26YxJr"], [17, 17, "PanSr5EbqlfpSvwK"], [18, 18, "JvoufrTkSDMsS9Sm"],
+    [19, 19, "OG4nBBydvmfWYXIk"], [20, 20, "6rocoBx5jdzG1QQH"]
   ] },
   { key: "bookshelf", formula: "1d20", img: "icons/sundries/books/book-stack.webp", results: [
-    [1, 8], [9, 12, "phbagBook0000000"], [13, 14, "phbagPaper000000"], [15, 16, "phbagParchment00"],
-    [17, 17, "phbagInk00000000"], [18, 18, "phbagMap00000000"], [19, 19, "phbagCaseMaporSc"], [20, 20, "phbagSpellScroll"]
+    [1, 8], [9, 12, "RMi9efrW9ouHVLI2"], [13, 14, "fNMkFCOvMiW2Rh3t"], [15, 16, "WFQS2vT8ddrFjTJg"],
+    [17, 17, "dP7jMKyHTTgVb3ii"], [18, 18, "WFQS2vT8ddrFjTJg"], [19, 19, "5mIeX824uMklU3xq"], [20, 20, "9GSfMg0VOA2b4uFN"]
   ] },
   { key: "desk", formula: "1d20", img: "icons/tools/scribal/ink-quill-red.webp", results: [
-    [1, 6], [7, 8, "phbagInkPen00000"], [9, 10, "phbagParchment00"], [11, 11, "phbagPaper000000"],
-    [12, 12, "phbagInk00000000"], [13, 13, "phbagCandle00000"], [14, 14, "phbagMap00000000"], [15, 15, "phbagPerfume0000"],
-    [16, 16, "phbagBell0000000"], [17, 17, "phbagPouch000000"], [18, 18, "phbagBook0000000"], [19, 19, "phbwepDagger0000"],
-    [20, 20, "phbagCantripScro"]
+    [1, 6], [7, 8, "uVm7MiB71QblfnoY"], [9, 10, "WFQS2vT8ddrFjTJg"], [11, 11, "fNMkFCOvMiW2Rh3t"],
+    [12, 12, "dP7jMKyHTTgVb3ii"], [13, 13, "0NoBBP3MMkvJlwZY"], [14, 14, "WFQS2vT8ddrFjTJg"], [15, 15, "uuh4UH3Jx5CsFjdA"],
+    [16, 16, "F6GwSqjErX1u35Re"], [17, 17, "9bWTRRDym06PzSAf"], [18, 18, "RMi9efrW9ouHVLI2"], [19, 19, "0E565kQUBmndJ1a2"],
+    [20, 20, "rQ6sO7HDWzqMhSI3"]
   ] },
   { key: "altar", formula: "1d20", img: "icons/sundries/lights/candle-lit-yellow.webp", results: [
-    [1, 8], [9, 11, "phbagCandle00000"], [12, 13, "phbagHolyWater00"], [14, 14, "phbhsyEmblemborn"],
-    [15, 15, "phbhsyAmuletworn"], [16, 16, "phbhsyReliquaryh"], [17, 17, "phbagPerfume0000"], [18, 18, "phbagPotionofHea"],
-    [19, 19, "phbagBook0000000"], [20, 20, "phbagHolyWater00"]
+    [1, 8], [9, 11, "0NoBBP3MMkvJlwZY"], [12, 13, "WPWszFTGzmdIuDRJ"], [14, 14, "laVqttkGMW4B9654"],
+    [15, 15, "paqlMjggWkBIAeCe"], [16, 16, "gP1URGq3kVIIFHJ7"], [17, 17, "uuh4UH3Jx5CsFjdA"], [18, 18, "ytlsBjYsZ7OBSEBs"],
+    [19, 19, "RMi9efrW9ouHVLI2"], [20, 20, "WPWszFTGzmdIuDRJ"]
   ] },
   { key: "camp", formula: "1d20", img: "icons/containers/bags/sack-cloth-orange.webp", results: [
-    [1, 5], [6, 8, "phbagRations0000"], [9, 9, "phbagTorch000000"], [10, 10, "phbagBedroll0000"],
-    [11, 11, "phbagBlanket0000"], [12, 12, "phbagRope0000000"], [13, 13, "phbwepDagger0000"], [14, 14, "phbwepHandaxe000"],
-    [15, 15, "phbwepShortsword"], [16, 16, "phbagManacles000"], [17, 17, "phbamoArrows0000"], [18, 18, "phbagAntitoxin00"],
-    [19, 19, "phbagHealersKit0"], [20, 20, "phbagPotionofHea"]
+    [1, 5], [6, 8, "f4w4GxBi0nYXmhX4"], [9, 9, "BnOCLuNWhVvzHLjl"], [10, 10, "DVXmyetZuvxbzAwW"],
+    [11, 11, "419eNv7xp2p7Xlo5"], [12, 12, "QXmaarJ4X8P0C1HV"], [13, 13, "0E565kQUBmndJ1a2"], [14, 14, "eO7Fbv5WBk5zvGOc"],
+    [15, 15, "osLzOwQdPtrK3rQH"], [16, 16, "tWJLHIL6ZIZUez9k"], [17, 17, "3c7JXOzsv55gqJS5"], [18, 18, "Fc6UfFNOnW80XMzi"],
+    [19, 19, "6rocoBx5jdzG1QQH"], [20, 20, "ytlsBjYsZ7OBSEBs"]
   ] }
 ];

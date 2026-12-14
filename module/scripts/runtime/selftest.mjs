@@ -4,7 +4,7 @@
  * `flags.darsh-loot.test`), vérifie la cohérence de ce qui se passe — pas des valeurs de dés : trouvé ⇔ passive ≥ DD, désamorcé ou
  * parti, etc. — et retire tout ce qu'elle a créé, même en cas d'échec. Rien ici ne sert au jeu.
  */
-import { MODULE_ID, setting, loc } from "../shared.mjs";
+import { MODULE_ID, setting } from "../shared.mjs";
 import { TRAP_ZONE } from "../adapter/trap-behavior.mjs";
 import { trapHandle, isTrapToken, autoRegionOf, anyKnown, regionHiddenByTraps } from "../adapter/trapped.mjs";
 import { engineAvoids, engineObjectToken, engineTestApi, TOKEN_MENU_HOOK, RESOLUTION_HOOK } from "../adapter/engine.mjs";
@@ -101,13 +101,14 @@ async function cleanup(b) {
   // La région posée sous un token piège part avec lui (le module la retire) : on ne retire que celles qui restent ensuite.
   await sleep(1000);
   const auto = scene.regions.filter(r => created.Token.includes(r.getFlag(MODULE_ID, "trapToken"))).map(r => r.id);
+  const testStores = new Set(created.Region.flatMap(id => scene.regions.get(id)?.behaviors.map(x => x.uuid) ?? []));
   const regions = [...new Set([...created.Region, ...auto])].filter(id => scene.regions.has(id));
   if ( regions.length ) await scene.deleteEmbeddedDocuments("Region", regions).catch(() => {});
   // Coffres créés pour les régions d'essai.
-  const stores = game.actors.filter(a => a.getFlag(MODULE_ID, "containerOf") && !fromUuidSync(a.getFlag(MODULE_ID, "containerOf"), { strict: false }));
+  const stores = game.actors.filter(a => testStores.has(a.getFlag(MODULE_ID, "containerOf")) && !fromUuidSync(a.getFlag(MODULE_ID, "containerOf"), { strict: false }));
   const walls = created.Wall.filter(id => scene.walls.has(id));
   if ( walls.length ) await scene.deleteEmbeddedDocuments("Wall", walls).catch(() => {});
-  const actors = [...created.actors, ...stores.filter(a => a.getFlag(MODULE_ID, "test")).map(a => a.id)].filter(id => game.actors.has(id));
+  const actors = [...new Set([...created.actors, ...stores.map(a => a.id)])].filter(id => game.actors.has(id));
   if ( actors.length ) await Actor.implementation.deleteDocuments(actors).catch(() => {});
 }
 
@@ -145,14 +146,12 @@ function testCreature(b, name="Essai cible", size="med") {
     prototypeToken: { disposition: CONST.TOKEN_DISPOSITIONS.HOSTILE } });
 }
 
-/** Les fléchettes empoisonnées du DMG 2024, importées en acteur d'essai (null si le compendium manque). */
-async function trapActor(b, name="Essai piège") {
-  const pack = game.packs.find(p => (p.documentName === "Actor") && p.index.has("dmgPoisonedDarts"));
-  if ( !pack ) return null;
-  const doc = await pack.getDocument("dmgPoisonedDarts");
-  const data = game.actors.fromCompendium(doc);
-  delete data._id;
-  return b.actor({ ...data, name });
+/** Local, system-native 2014 fixture. Never requires a purchased adventure or rulebook. */
+async function trapActor(b, name="Legacy test trap") {
+  const id = "testTrapAction14";
+  return b.actor({ name, type: "npc", system: { details: { type: { value: "custom", custom: "Trap" } } },
+    items: [{ name: "Test pulse", type: "feat", system: { source: { rules: "2014" },
+      activities: { [id]: { _id: id, type: "utility", name: "Test pulse", activation: { type: "special" } } } } }] });
 }
 
 // `>=`: a card created in the very millisecond `since` was taken is after it — with `>`, the mechanism card (2 ms after the click
@@ -216,7 +215,6 @@ async function secretDoors(b) {
 /** Piège de zone : caché, repéré, menus, évitement, tir simple, réinitialisation, taille minimale, désamorçage. */
 async function zoneTrap(b) {
   const actor = await trapActor(b);
-  if ( !actor ) { b.note("compendium du DMG 2024 absent : partie sautée"); return; }
   const before = { advanced: setting("advancedTraps") };
   await game.settings.set(MODULE_ID, "advancedTraps", false);
   try {
@@ -284,7 +282,6 @@ async function zoneTrap(b) {
 /** Mode avancé : le combat d'un piège ne prend que les personnages de la scène et qui l'a déclenché ; pause selon le réglage. */
 async function advancedTrap(b) {
   const actor = await trapActor(b);
-  if ( !actor ) { b.note("compendium du DMG 2024 absent : partie sautée"); return; }
   if ( game.combats.some(c => c.started && c.scene?.id === b.scene.id) ) { b.note("un combat est en cours sur la scène : partie sautée"); return; }
   const before = { advanced: setting("advancedTraps"), pause: setting("trapPause"), paused: game.paused };
   await game.settings.set(MODULE_ID, "advancedTraps", true);
@@ -295,7 +292,7 @@ async function advancedTrap(b) {
       if ( game.paused ) game.togglePause(false, { broadcast: true });
       const triggerer = await b.token(await testCreature(b, "Essai déclencheur"), 0, pause ? 4 : 0);
       const npc = await b.token(await testCreature(b, "Essai spectateur"), 8, pause ? 4 : 0);
-      const region = await b.region({ name: "Essai piège avancé", shapes: [b.rect(3, pause ? 4 : 0, 2, 2)],
+      await b.region({ name: "Essai piège avancé", shapes: [b.rect(3, pause ? 4 : 0, 2, 2)],
         behaviors: [{ type: TRAP_ZONE, name: "Essai piège avancé", system: { actor: actor.uuid, hidden: { enabled: true, dc: 30, passive: 0 } } }] });
       const windows = new Set(foundry.applications.instances.keys());
       await b.moveTo(triggerer, 3, pause ? 4 : 0);
@@ -337,7 +334,6 @@ async function advancedTrap(b) {
 /** Piège porté par un acteur : un token posé est le piège ; ni bloquant, ni entendu, ni « Voler » ; part quand on marche dessus. */
 async function tokenTrap(b) {
   const actor = await trapActor(b, "Essai piège token");
-  if ( !actor ) { b.note("compendium du DMG 2024 absent : partie sautée"); return; }
   const before = { advanced: setting("advancedTraps") };
   await game.settings.set(MODULE_ID, "advancedTraps", false);
   try {
@@ -387,7 +383,6 @@ async function tokenTrap(b) {
 /** Coffre et porte piégés : ouvrir les fait partir une fois ; désamorcer. */
 async function trappedThings(b) {
   const actor = await trapActor(b, "Essai piège coffre");
-  if ( !actor ) { b.note("compendium du DMG 2024 absent : partie sautée"); return; }
   const before = { advanced: setting("advancedTraps") };
   await game.settings.set(MODULE_ID, "advancedTraps", false);
   try {
@@ -689,7 +684,6 @@ async function mechanism(b) {
 
     // Un levier piégé : visible, ne part qu'au clic.
     const actor = await trapActor(b);
-    if ( !actor ) { b.note("compendium du DMG 2024 absent : levier piégé sauté"); return; }
     const trapLever = await b.region({ name: "Essai levier piégé", shapes: [b.rect(5, 0, 1, 1)] });
     const area = await b.region({ name: "Essai couloir", shapes: [b.rect(4, 2, 2, 1)], behaviors: [{ type: TRAP_ZONE, name: "Essai levier piégé",
       system: { actor: actor.uuid, activation: "click", triggerRegion: trapLever.uuid, hidden: { enabled: true, dc: 30, passive: 0 } } }] });
@@ -952,7 +946,7 @@ async function trade(b) {
   const open = !!TradeWindow.open.get(again.id);
   b.expect(CONFIG.queries[`${MODULE_ID}.tradeReset`]({}, { user: player }) === false && !!TradeWindow.open.get(again.id), "a player cannot make trade windows close");
   CONFIG.queries[`${MODULE_ID}.tradeReset`]({}, { user: gm });
-  await sleep(600);
+  await until(() => !TradeWindow.open.has(again.id), 5000);
   b.expect(open && !TradeWindow.open.get(again.id), "« this GM client holds no trade »: the window of a lost trade closes instead of staying dead");
   await query("Cancel")({ id: again.id }, { user: gm }).catch(() => {});
   await closeNew(before);
@@ -993,8 +987,8 @@ async function necromancy(b) {
   first.delete = realDelete;
   await sleep(800);
   track("Test corpse one");
-  if ( (failed === null) && !game.packs.get("dnd-monster-manual.actors")?.index?.size && !game.packs.get("dnd5e.actors24")?.index?.size ) {
-    return b.note("neither the Monster Manual nor the SRD 2024 creatures are here: raising is not played");
+  if ( (failed === null) && !game.packs.get("dnd5e.monsters")?.index?.size ) {
+    return b.note("SRD 2014 creatures missing: raising is not played");
   }
   b.expect(failed === null && b.scene.tokens.has(first.id), "a raising that breaks at its last write: the corpse is still on the scene");
   b.expect(raisedFrom("Test corpse one").length === 0 && !b.scene.tokens.some(t => t.actor?.getFlag(MODULE_ID, "raised")?.from === "Test corpse one"),
@@ -1368,8 +1362,10 @@ async function givePart(b) {
     await game.settings.set(MODULE_ID, "giveMode", "ask");
     const answerOffer = async action => {
       const button = await until(() => document.querySelector(`.dlo-give-offer button[data-action="${action}"]`), 5000);
-      button?.click();
-      return !!button;
+      if ( !button ) return false;
+      button.click();
+      await until(() => !button.isConnected, 5000);
+      return true;
     };
     let pending = give(near, { coins: { gp: 1 } });
     const asked = await answerOffer("no");
@@ -1380,7 +1376,7 @@ async function givePart(b) {
     await answerOffer("yes");
     const accepted = await pending;
     await sleep(400);
-    b.expect(!accepted.error && gp(near) === 5 && gp(giver) === 5, `accepted: the coin moves (${gp(giver)} / ${gp(near)})`);
+    b.expect(!accepted.error && gp(near) === 5 && gp(giver) === 5, `accepted: the coin moves (${accepted.error ?? "ok"}, ${gp(giver)} / ${gp(near)})`);
 
     // Switched off.
     await game.settings.set(MODULE_ID, "giveMode", "off");

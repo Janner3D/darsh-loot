@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { UNDEAD, RAISING_SPELLS, canAnimate, undeadKindOf, feetToSceneUnits, SPELL_RANGE_FT } from "../module/scripts/core/necromancy.mjs";
+import { UNDEAD, UNDEAD_PACK, raisingLimit, RAISING_SPELLS, canAnimate, undeadKindOf, feetToSceneUnits, SPELL_RANGE_FT } from "../module/scripts/core/necromancy.mjs";
 
 describe("nécromancie", () => {
   it("un humanoïde Petit ou Moyen", () => {
@@ -67,4 +67,15 @@ describe("identifiant d'un sort : celui que le moteur reconnaît", () => {
     expect((await withEngine({ active: true, api: { content: { identifierOf: () => null } } }))(handMade)).toBe("animation-des-morts");
     expect((await withEngine(null))(null)).toBe("");
   });
+});
+
+it("resolves localized legacy SRD profiles by id without a premium pack", () => {
+  expect(UNDEAD_PACK).toBe("dnd5e.monsters");
+  expect(undeadKindOf("animate-dead", { uuid: "Compendium.dnd5e.monsters.Actor.nU8GN8La8DCt8SDb", name: "Squelette" })).toBe("skeleton");
+  expect(undeadKindOf("animate-dead", { uuid: "Compendium.dnd5e.monsters.Actor.NAISFPoNNgUCsEyW" })).toBe("zombie");
+});
+it("limits the number raised per casting, including upcasts", () => {
+  expect([undefined, 3, 4, 5, 9].map(level => raisingLimit("animate-dead", level))).toEqual([1, 1, 3, 5, 13]);
+  expect(raisingLimit("finger-of-death", 9)).toBe(1);
+  expect(raisingLimit("other", 9)).toBe(0);
 });

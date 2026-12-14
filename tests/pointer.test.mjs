@@ -23,7 +23,7 @@ globalThis.PIXI = {
 
 const { registerPointer } = await import("../module/scripts/runtime/pointer.mjs");
 
-const cursor = () => document.body.dataset.darshLootCursor ?? null;
+const cursor = () => globalThis.document.body.dataset.darshLootCursor ?? null;
 /** A mouse move event, as the browser sends it. */
 const moveEvent = () => listeners.pointermove({ target: VIEW, clientX: 150, clientY: 150 });
 /** A mouse move, then the time for its scan: the scan under the mouse is paced (lot 0, defect 22 — core/pace.mjs). */

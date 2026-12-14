@@ -330,7 +330,7 @@ async function handleSearch(payload, { user }) {
 async function search(token, { delayMs=0, perception=null }) {
   const actor = token.actor;
   const merged = (setting("searchMerge") === true) && Number.isFinite(perception);   // Core#327: the engine spent the action, rolled Perception
-  // En combat, la fouille est l'action Observation (PHB 2024) : le moteur dit si elle est possible et la décompte.
+  // En combat, la fouille est l'action Search (PHB 2014) : le moteur dit si elle est possible et la décompte.
   const issues = merged ? [] : engineBudgetIssues(actor, "action");
   if ( issues.length ) throw new Error(loc(`Hidden.Budget.${issues[0]}`, { name: actor.name }));
   // 0.14.4 : hors combat, une fouille prend du temps — délai en minutes de temps du monde (réglage `searchCooldown`), par

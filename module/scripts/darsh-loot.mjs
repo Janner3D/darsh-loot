@@ -1,6 +1,7 @@
 /**
  * Butin et commerce (darsh-loot) — point d'entrée. Voir SPEC.md.
  */
+import { legacyWorld } from "./adapter/engine.mjs";
 import { MODULE_ID, log } from "./shared.mjs";
 import { registerSettings } from "./runtime/settings.mjs";
 import { registerSettingsWindow } from "./runtime/settings-window.mjs";
@@ -50,10 +51,10 @@ const actorOf = thing => { const d = doc(thing); return (d instanceof Actor) ? d
 // 2026-10-28 : la taille des objets posés s'inscrit dès le chargement du script, avant le `init` des autres modules, pour passer
 // la première dans `refreshTile` / `refreshToken` : un voisin qui relève l'échelle de l'image à ce moment-là (la perspective de
 // DAS · Shadows & Ambience) multiplie alors la taille réduite au lieu de l'écraser.
-registerObjectSize();
-registerPileFrame();
-
 Hooks.once("init", () => {
+  if ( !legacyWorld() ) return;
+  registerObjectSize();
+  registerPileFrame();
   registerSettings();
   registerSettingsWindow();
   registerOperations();
@@ -77,9 +78,13 @@ Hooks.once("init", () => {
 });
 
 // After dnd5e has built its status list (`i18nInit`).
-Hooks.once("setup", () => registerLootMarkInit());
+Hooks.once("setup", () => { if ( legacyWorld() ) registerLootMarkInit(); });
 
 Hooks.once("ready", () => {
+  if ( !legacyWorld(true) ) {
+    if ( game.user.isGM ) ui.notifications.warn(game.i18n.localize("DLO.Legacy.Standby"));
+    return;
+  }
   // Active GM: gestures cut short by a reload (a trade, a deal, a corpse being raised) are told to the GMs.
   if ( game.users.activeGM?.isSelf ) reportInterrupted().catch(err => log.warn("operation journal:", err.message));
   registerWindows();

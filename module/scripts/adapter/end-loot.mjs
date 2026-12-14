@@ -8,7 +8,7 @@ import { rollTreasure } from "./treasure.mjs";
 import { createPile, clearIfEmpty } from "./drop.mjs";
 import { readRecords } from "./xp.mjs";
 import { chestSpot, corpsesToLoot, holdingRecord, endLootSwitch } from "../core/end-loot.mjs";
-import { reservedInCombat } from "../core/combat-loot.mjs";
+import { includesToken, reservedInCombat } from "../core/combat-loot.mjs";
 
 /** The icon of the encounter chest (Foundry's own icons). */
 export const CHEST_IMG = "icons/containers/chest/chest-reinforced-steel-oak-tan.webp";
@@ -101,7 +101,7 @@ export function reservedNow(token) {
   const doc = (typeof token === "string") ? fromUuidSync(token, { strict: false }) : (token?.document ?? token);
   if ( !doc?.actor ) return false;
   const inStartedCombat = !!game.combats?.some(c => c.started
-    && c.combatants.some(cb => (cb.tokenId === doc.id) && (cb.sceneId === doc.parent?.id)));
+    && includesToken(c, doc));
   return reservedInCombat({ endLootOn: endLootOn(), inStartedCombat, playerOwned: !!doc.actor.hasPlayerOwner,
     released: !!doc.getFlag?.(MODULE_ID, RELEASED_FLAG) });
 }

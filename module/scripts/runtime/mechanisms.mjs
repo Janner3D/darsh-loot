@@ -12,7 +12,7 @@
  *   partir), macro (chez le MJ, ou chez celui qui actionne). À bascule, le retour inverse chaque action ; un piège ne repart pas.
  */
 import { MODULE_ID, loc, log, sceneSetting } from "../shared.mjs";
-import { askGM } from "./take.mjs";
+import { askGM, requireObjectCost, spendObject } from "./take.mjs";
 import { feedbackCard, playForAll, SOUNDS } from "./feedback.mjs";
 import { fireTrap, trapGate, trapArmed } from "./traps.mjs";
 import { executeMacro } from "./zones.mjs";
@@ -22,7 +22,7 @@ import { MECHANISM_ZONE, MechanismZoneType } from "../adapter/zone-behaviors.mjs
 import { behaviorConcealed, tilesIn } from "../adapter/hidden.mjs";
 import { clickTrapsOn, trapHandle, isTrapToken, anyKnown } from "../adapter/trapped.mjs";
 import { regionDistance, creatureSize } from "../adapter/dnd5e.mjs";
-import { engineBudgetIssues, engineSpend, engineObjectToken } from "../adapter/engine.mjs";
+import { engineObjectToken } from "../adapter/engine.mjs";
 import { activatesOn, actuation, actionMode, runsOnReverse, normalizeAction, actionReady, doorChange, visibilityChange, imageFor }
   from "../core/mechanisms.mjs";
 import { bigEnough } from "../core/traps.mjs";
@@ -98,7 +98,6 @@ export async function actuate(region, looter=null) {
 /* -------------------------------------------- */
 
 /** Le token est-il dans le combat en cours ? */
-const fighting = token => (game.combat?.started === true) && game.combat.combatants.some(c => c.tokenId === token?.id);
 
 async function handleActuate({ region: regionUuid, looter: looterUuid }, { user }) {
   // Une requête ne vient que d'un clic (ou du menu) : l'entrée d'un token est jugée par le MJ lui-même (`onEnter`).
@@ -116,14 +115,9 @@ async function handleActuate({ region: regionUuid, looter: looterUuid }, { user 
     const needsReach = traps.length || mechanisms.some(b => b.system.reach);
     if ( needsReach && (regionDistance(looter, region) > sceneSetting("reach", looter.parent)) ) throw new Error(loc("Refus.Loin"));
   }
-  // En combat, actionner un levier est l'action Utiliser (PHB 2024) : le moteur dit si elle est possible et la décompte.
-  const combat = looter && fighting(looter);
-  if ( combat ) {
-    const issues = engineBudgetIssues(looter.actor, "action");
-    if ( issues.length ) throw new Error(loc(`Hidden.Budget.${issues[0]}`, { name: looter.actor.name }));
-  }
+  const cost = looter ? requireObjectCost(looter, true) : {};
   const outcome = await actuateHere(region, looter, { mechanisms, traps, via });
-  if ( combat && outcome.did ) await engineSpend(looter.actor, "action");
+  if ( outcome.did ) await spendObject(cost);
   return outcome;
 }
 

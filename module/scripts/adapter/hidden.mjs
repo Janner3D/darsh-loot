@@ -138,7 +138,7 @@ export function lineOfSight(token, point) {
   try {
     return !CONFIG.Canvas.polygonBackends.sight.testCollision(origin, { ...point, elevation: origin.elevation },
       { type: "sight", mode: "any", level });
-  } catch(err) {
+  } catch {
     return true;
   }
 }

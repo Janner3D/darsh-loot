@@ -4,7 +4,7 @@
  * Chez le MJ :
  *  1. le trésor du mort est tiré s'il ne l'a pas été, puis **ses affaires tombent au sol** : un conteneur (région d'une
  *     case, §3.2) posé à sa place reçoit son équipement et ses pièces ;
- *  2. le token du mort est **remplacé** par le mort-vivant : un acteur du monde créé depuis le Monster Manual (nom
+ *  2. le token du mort est **remplacé** par le mort-vivant : un acteur du monde créé depuis le SRD 2014 (nom
  *     traduit par Babele), « Squelette (Bandit) », token lié, propriété des joueurs du lanceur, même disposition que lui.
  * Seule exception à « le token d'un mort reste sur la scène » (SPEC §2), voulue.
  *
@@ -14,6 +14,7 @@
  * par le MJ actif ; dnd5e ne pose alors pas de créature neuve.
  */
 import { MODULE_ID, loc, log } from "../shared.mjs";
+import { duringReplacement } from "./loot-mark.mjs";
 import { route } from "./router.mjs";
 import { askGM } from "./take.mjs";
 import { operation } from "../adapter/ledger.mjs";
@@ -22,13 +23,10 @@ import { ensureStore } from "./containers.mjs";
 import { corpseToken, tokenDistance, transfer, lootView } from "../adapter/dnd5e.mjs";
 import { createPile, pileAt, MIXED_PILE_IMG } from "../adapter/drop.mjs";
 import { pileSpot } from "../core/drop.mjs";
-import { UNDEAD, SPELL_RANGE_FT, RAISING_SPELLS, canAnimate, undeadKindOf, feetToSceneUnits } from "../core/necromancy.mjs";
+import { UNDEAD, UNDEAD_PACK, raisingLimit, SPELL_RANGE_FT, RAISING_SPELLS, canAnimate, undeadKindOf, feetToSceneUnits } from "../core/necromancy.mjs";
 import { SUMMON_ON_TARGETS_HOOK, engineIdentifier } from "../adapter/engine.mjs";
 
 const ANIMATE_QUERY = `${MODULE_ID}.animate`;
-/** Le Monster Manual 2024 (premium), sinon les créatures du SRD 2024 de dnd5e : mêmes ids (`mmSkeleton000000`, `mmZombie00000000`). */
-const MM_ACTORS = "dnd-monster-manual.actors";
-const SRD_ACTORS = "dnd5e.actors24";
 const FOLDER_FLAG = "undead";
 
 /** Corpses being raised right now, at the GM (lot 0, audit of 2026-11-26, defect 6): a second request on the same one is refused. */
@@ -65,13 +63,13 @@ async function handleAnimate({ corpse: corpseUuid, caster: casterUuid, kind, spe
     if ( caster.parent !== corpse.parent ) throw new Error(loc("Refus.Loin"));
     if ( (rangeFt !== null) && (tokenDistance(caster, corpse) > feetToSceneUnits(rangeFt, corpse.parent.grid.units)) ) throw new Error(loc("Refus.Loin"));
   }
-  const pack = [MM_ACTORS, SRD_ACTORS].map(id => game.packs.get(id)).find(pk => pk?.index?.has(UNDEAD[kind]));
-  if ( !pack ) throw new Error(loc("Necro.NeedMM"));
+  const pack = game.packs.get(UNDEAD_PACK);
+  if ( !pack?.index?.has(UNDEAD[kind]) ) throw new Error(loc("Necro.NeedMM"));
 
   // Two requests on the same corpse (two casters, a double click): the second used to create a second undead without a token.
   if ( raising.has(corpseUuid) ) throw new Error(loc("Necro.Busy"));
   raising.add(corpseUuid);
-  try { return await raise({ corpse, caster, kind, pack }); }
+  try { return await duringReplacement(corpse, () => raise({ corpse, caster, kind, pack })); }
   finally { raising.delete(corpseUuid); }
 }
 
@@ -138,7 +136,7 @@ async function undeadFolder() {
     flags: { [MODULE_ID]: { [FOLDER_FLAG]: true } } });
 }
 
-/** L'acteur du mort-vivant : copie du Monster Manual (ou du SRD 2024), au nom du mort, propriété des joueurs du lanceur. */
+/** L'acteur du mort-vivant : copie du SRD 2014, au nom du mort, propriété des joueurs du lanceur. */
 async function createUndead(pack, kind, corpse, caster) {
   const folder = await undeadFolder();
   const owners = caster?.actor
@@ -211,7 +209,8 @@ function onSummonOnTargets(takers, { activity, caster, targets }) {
     if ( !kind ) { log.warn(`${activity.item.name}: no undead for profile`, profile?.name); return false; }
     // Un refus du MJ (portée, pas de MJ) est déjà signalé par askGM ; le sort est pris en charge ici quoi qu'il arrive : pas de
     // créature neuve posée par dnd5e à la place du cadavre.
-    for ( const corpse of corpses ) await requestAnimate(corpse, { kind, caster, spell });
+    const limit = raisingLimit(spell, activity.item.system?.level);
+    for ( const corpse of corpses.slice(0, limit) ) await requestAnimate(corpse, { kind, caster, spell });
     return true;
   });
 }

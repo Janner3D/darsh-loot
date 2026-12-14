@@ -231,7 +231,7 @@ export function redraw() {
     }
     for ( const token of corpsesToDraw() ) drawCorpse(g, token);
   } else if ( hovered && !hovered.destroyed ) {
-    try { drawHover(g, hovered); } catch(err) { hovered = null; }
+    try { drawHover(g, hovered); } catch { hovered = null; }
   }
   container.addChild(g);
 }

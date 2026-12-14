@@ -1,17 +1,18 @@
 /**
  * Nécromancie (SPEC §3.4) — règles pures, testées par tests/necromancy.test.mjs.
  *
- * *Animation des morts* (PHB 2024) : « un tas d'ossements ou le cadavre d'un humanoïde de taille Petite ou Moyenne », à
- * 10 ft, devient un Squelette ou un Zombi (Monster Manual 2024) sous le contrôle du lanceur. *Doigt de mort* relève un
+ * *Animation des morts* (PHB 2014) : « un tas d'ossements ou le cadavre d'un humanoïde de taille Petite ou Moyenne », à
+ * 10 ft, devient un Squelette ou un Zombi (SRD 2014) sous le contrôle du lanceur. *Doigt de mort* relève un
  * humanoïde tué en Zombi. Le module fournit l'acte ; le moteur annonce le sort lancé sur sa cible (hook générique
  * `dnd5e-combat.summonOnTargets`, son §118) et ce module relève le cadavre (runtime/necromancy.mjs).
  */
 
-/** Morts-vivants que l'on relève : identifiants du pack `dnd-monster-manual.actors`, les mêmes dans `dnd5e.actors24` (SRD 2024). */
-export const UNDEAD = {
-  skeleton: "mmSkeleton000000",
-  zombie: "mmZombie00000000"
-};
+/** The system's legacy SRD creature pack. Its document IDs are opaque, including in translated worlds. */
+export const UNDEAD_PACK = "dnd5e.monsters";
+export const UNDEAD = Object.freeze({
+  skeleton: "nU8GN8La8DCt8SDb",
+  zombie: "NAISFPoNNgUCsEyW"
+});
 
 /** Portée d'Animation des morts, en pieds. */
 export const SPELL_RANGE_FT = 10;
@@ -20,7 +21,7 @@ export const SPELL_RANGE_FT = 10;
 export const RAISABLE_SIZES = new Set(["sm", "med"]);
 
 /**
- * Les sorts qui relèvent un cadavre, par identifiant dnd5e (PHB 2024, activités « summon ») :
+ * Les sorts qui relèvent un cadavre, par identifiant dnd5e (PHB 2014, activités « summon ») :
  *  - *Animation des morts* : profils Squelette et Zombi, 10 ft, humanoïde Petit ou Moyen ;
  *  - *Doigt de mort* : activité « Relever un zombi », portée « n'importe laquelle » (le sort a tué la cible), un humanoïde de
  *    toute taille.
@@ -52,6 +53,9 @@ export function undeadKindOf(spell, profile) {
   const kinds = RAISING_SPELLS[spell]?.kinds;
   if ( !kinds ) return null;
   if ( kinds.length === 1 ) return kinds[0];
+  const id = profile?.uuid?.split(".").at(-1);
+  const legacy = kinds.find(kind => UNDEAD[kind] === id);
+  if ( legacy ) return legacy;
   for ( const text of [profile?.uuid, profile?.name] ) {
     const found = kinds.find(kind => new RegExp(kind, "i").test(String(text ?? "")));
     if ( found ) return found;
@@ -61,3 +65,11 @@ export function undeadKindOf(spell, profile) {
 
 /** Déplacés dans core/units.mjs (0.15.3) ; réexportés pour les appelants existants. */
 export { METRIC_UNITS, feetToSceneUnits } from "./units.mjs";
+
+/** Creating undead, not reasserting control of existing undead. */
+export function raisingLimit(spell, castLevel) {
+  if ( spell === "finger-of-death" ) return 1;
+  if ( spell !== "animate-dead" ) return 0;
+  const level = Math.max(3, Math.min(9, Math.trunc(Number(castLevel) || 3)));
+  return 1 + 2 * (level - 3);
+}

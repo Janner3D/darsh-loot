@@ -36,12 +36,33 @@ export function lootMarkFor(tokenDoc) {
   });
 }
 
+// Removing the last item queues a mark change on the same synthetic actor
+// that a raising is about to replace. Drain any earlier write before removing it.
+const replacing = new WeakSet();
+const writing = new WeakMap();
+
+export async function duringReplacement(token, replace) {
+  replacing.add(token);
+  pending.delete(token);
+  try {
+    await writing.get(token);
+    return await replace();
+  } finally {
+    replacing.delete(token);
+    if ( token.parent?.tokens?.get(token.id) === token ) queue([token]);
+  }
+}
+
 async function syncToken(tokenDoc) {
+  if ( replacing.has(tokenDoc) || tokenDoc.parent?.tokens?.get(tokenDoc.id) !== tokenDoc ) return;
   const actor = tokenDoc?.actor;
   if ( !actor || !tokenDoc.parent ) return;
   const want = lootMarkFor(tokenDoc);
   if ( want === actor.statuses.has(LOOT_STATUS) ) return;
-  await actor.toggleStatusEffect(LOOT_STATUS, { active: want });
+  const operation = actor.toggleStatusEffect(LOOT_STATUS, { active: want });
+  writing.set(tokenDoc, operation);
+  try { await operation; }
+  finally { writing.delete(tokenDoc); }
 }
 
 async function flush() {
@@ -56,7 +77,7 @@ async function flush() {
 
 function queue(tokens) {
   if ( !isActiveGM() ) return;
-  for ( const t of tokens ) if ( t && !t.destroyed ) pending.add(t);
+  for ( const t of tokens ) if ( t && !t.destroyed && !replacing.has(t) ) pending.add(t);
   if ( pending.size && !timer ) timer = setTimeout(flush, SYNC_MS);
 }
 

@@ -60,12 +60,12 @@
         "None": "No message"
       },
       "AutoTreasure": {
-        "Name": "Creature treasure (DMG)",
-        "Hint": "Roll a creature's individual treasure by its CR (DMG 2024): coins, or gems (Arcana) and art objects (Relics) if the Dungeon Master's Guide module is active. A creature with no treasure preference has nothing. Rolled when the GM distributes the end-of-combat loot, otherwise at the first search of the corpse."
+        "Name": "Individual treasure (2014)",
+        "Hint": "Roll individual treasure by challenge rating for humanoids and creatures with a treasure preference. Roll when distributing loot after combat or when first searching the body. Custom tables can still apply to other creatures."
       },
       "Pockets": {
         "Name": "Humanoid pockets",
-        "Hint": "Humanoids may also carry a few mundane items (rations, candles, a torch, a trinket…) from the Player's Handbook, or from the dnd5e SRD without it."
+        "Hint": "Humanoids may also carry a few mundane items from the 2014 SRD, such as rations or candles."
       },
       "TheftHostile": {
         "Name": "Caught thieves make enemies",
@@ -98,8 +98,8 @@
       },
       "CombatLoot": {
         "Name": "Looting during combat",
-        "Hint": "Whether characters can search bodies, open chests and pick up from piles while a combat is running. Costs the Utilize action: taking from a body or a chest uses the character's action for the turn (once per source and per turn); picking up from a pile on the ground stays free (an object interaction); looking costs nothing. Free: nothing is spent. Never: closed until the end of the combat, as before. Trading with merchants and pickpocketing stay out of combat.",
-        "Action": "Yes, taking costs the Utilize action",
+        "Hint": "In action mode, looking is free. Taking from a body or chest costs one action per source per turn. Picking up from the ground and using a simple lever share one free object interaction per turn in Loot. Later interactions cost an action. Fast Hands can use a bonus action when no action remains. Free mode waives looting costs. Off blocks looting during combat. Trading and pickpocketing stay outside combat.",
+        "Action": "Yes, use the Use an Object action",
         "Free": "Yes, free",
         "Off": "No, after the combat"
       },
@@ -167,9 +167,9 @@
       }
     },
     "SettingsWindow": {
-      "Title": "DAS · Loot & Trade — settings",
+      "Title": "DAS Legacy · Loot & Trade (2014) — settings",
       "Menu": {
-        "Name": "DAS · Loot & Trade settings",
+        "Name": "DAS Legacy · Loot & Trade (2014) settings",
         "Label": "Open settings",
         "Hint": "Searching, loot, containers and traps, in tabs."
       },
@@ -186,7 +186,7 @@
       "Tool": {
         "tables": {
           "Name": "Generic container tables",
-          "Hint": "Seven loot tables (chest, barrel, crate, bookshelf, desk, altar, camping bag) in \"Loot — tables\". Player's Handbook items, or the same ones from the dnd5e SRD without it.",
+          "Hint": "Create seven container loot tables from 2014 SRD items.",
           "Button": "Create the tables"
         },
         "lootRules": {
@@ -244,11 +244,11 @@
         },
         "hoard": {
           "label": "Treasure hoard",
-          "hint": "Random Treasure Hoard (DMG 2024) of that CR band: coins and magic items, rolled once at first opening."
+          "hint": "Roll once on first opening for this challenge rating range. The hoard can include coins, gems, art and magic items from the 2014 SRD."
         },
         "theme": {
           "label": "Treasure theme",
-          "hint": "Arcana: gemstones; Relics: art objects; magic items from that theme's tables (Any: 1d4 per item)."
+          "hint": "Optional house rule. The theme changes which valuables and magic items are most likely to appear."
         },
         "rolled": {
           "label": "Already rolled",
@@ -295,9 +295,12 @@
       "camp": "Camp bag",
       "MenuName": "Generic container tables",
       "MenuLabel": "Create the tables",
-      "MenuHint": "Creates in this world the generic loot tables (chest, barrel, crate, bookshelf, desk, altar, camp bag) from Player's Handbook items (or the same ones from the dnd5e SRD without it), in the “Loot — tables” folder. Tables already created are left as they are.",
+      "MenuHint": "Create tables for chests, barrels, crates, bookshelves, desks, altars and camp bags from 2014 SRD items. Existing tables stay unchanged.",
       "Created": "{count} table(s) created in “Loot — tables”.",
-      "NeedPHB": "Neither the Player's Handbook nor the dnd5e SRD equipment compendium is available."
+      "NeedPHB": "The 2014 SRD equipment compendium (dnd5e.items) is unavailable.",
+      "Trinket": "Trinket",
+      "Gem": "Gemstone",
+      "Art": "Art object"
     },
     "Steal": {
       "Title": "Pickpocket: {name}",
@@ -361,8 +364,8 @@
       "Folder": "Animated undead",
       "Chat": "{caster} raises {corpse}: {undead} rises.",
       "Someone": "Someone",
-      "NotRaisable": "Only the corpse of a Small or Medium humanoid can be raised.",
-      "NeedMM": "Neither the Monster Manual nor the dnd5e SRD creatures compendium has this undead.",
+      "NotRaisable": "Choose a valid humanoid corpse. Animate Dead requires a Small or Medium humanoid. Finger of Death can raise only a zombie.",
+      "NeedMM": "This undead is missing from the 2014 SRD creatures compendium (dnd5e.monsters).",
       "Busy": "This corpse is already being raised."
     },
     "Drop": {
@@ -649,8 +652,8 @@
       }
     },
     "TileZone": {
-      "HudTooltip": "Create a DAS zone shaped like this tile",
-      "Title": "Tile → DAS zone",
+      "HudTooltip": "Create a DAS Legacy zone shaped like this tile",
+      "Title": "Tile → DAS Legacy zone",
       "Type": "Zone type",
       "Name": "Name",
       "Macro": "Macro",
@@ -681,7 +684,7 @@
           },
           "skill": {
             "label": "Skill",
-            "hint": "The skill that finds it: Perception (Search action) or Investigation (Study action)."
+            "hint": "Choose the check used by the Search action, Wisdom (Perception) or Intelligence (Investigation)."
           },
           "dc": {
             "label": "Detection DC",
@@ -721,7 +724,7 @@
         "TrapSource": "You notice where a trap strikes from."
       },
       "Wall": {
-        "Legend": "DAS · Hidden",
+        "Legend": "DAS Legacy · Hidden",
         "Hint": "Secret door or ethereal wall: found by passive Perception or by \"Search the surroundings\", it becomes a regular door or stops blocking sight.",
         "Enabled": "Hidden",
         "Skill": "Skill",
@@ -748,11 +751,11 @@
       "FIELDS": {
         "actor": {
           "label": "Trap actor",
-          "hint": "The actor that \"casts\" the trap (a trap from the DMG 2024, or a homemade NPC), with no token on the map."
+          "hint": "Choose a trap actor or custom NPC. Its activity runs without a token on the map."
         },
         "activity": {
           "label": "Activity",
-          "hint": "The one the trap uses. “By the targets’ level”: a DMG 2024 trap has one activity per level tier (1–4, 5–10…); the one containing the targets’ level (highest character, else highest CR) is picked when it goes off, else the first."
+          "hint": "Choose a trap activity. Level selection uses the activity matching the highest character level, or the highest challenge rating if there are no characters. If no tier matches, it uses the first activity."
         },
         "triggerRegion": {
           "label": "Trigger",
@@ -826,7 +829,7 @@
         },
         "disarmDc": {
           "label": "Disarm DC",
-          "hint": "Thieves' tools check."
+          "hint": "Dexterity check using thieves’ tools."
         },
         "failure": {
           "label": "Failed disarm"
@@ -881,12 +884,12 @@
       }
     },
     "TrapRelay": {
-      "Name": "DAS · Trap trigger",
-      "Hint": "Added by DAS · Loot & Trade on the region picked as a trap's trigger: a token entering it sets off that trap. Nothing to set.",
+      "Name": "DAS Legacy · Trap trigger",
+      "Hint": "Added by DAS Legacy · Loot & Trade (2014) on the region picked as a trap's trigger: a token entering it sets off that trap. Nothing to set.",
       "FIELDS": {
         "trap": {
           "label": "Trap",
-          "hint": "The DAS · Trap behavior this region sets off."
+          "hint": "The DAS Legacy · Trap behavior this region sets off."
         }
       }
     },
@@ -905,11 +908,11 @@
       "SurprisedHint": "Caught off guard: nobody had spotted the trap (Disadvantage on Initiative). Keep it in mind for their save."
     },
     "Pack": {
-      "Outils": "DAS · Loot & Trade · GM tools"
+      "Outils": "DAS Legacy · Loot & Trade (2014) · GM tools"
     },
     "Macro": {
       "ConvertItemPiles": {
-        "NeedModule": "DAS · Loot & Trade (darsh-loot) 0.13.0 or later is required (is the module active?).",
+        "NeedModule": "Enable DAS Legacy Loot & Trade (darsh-loot) 0.28.0 or later.",
         "GMOnly": "GM only.",
         "Title": "Import Item Piles merchants",
         "Intro": "“Report” changes nothing: it lists the merchants that would be imported.",
@@ -942,11 +945,11 @@
           },
           "actor": {
             "label": "Trap actor",
-            "hint": "The actor that \"casts\" the trap (a DMG 2024 trap, or a hand-made NPC), with no token on the map."
+            "hint": "Choose a trap actor or custom NPC. Its activity runs without a token on the map."
           },
           "activity": {
             "label": "Activity",
-            "hint": "The one the trap uses. “By the targets’ level”: the DMG 2024 level tier containing the targets’ level, else the first."
+            "hint": "Choose a trap activity. Level selection uses the activity matching the highest character level, or the highest challenge rating if there are no characters. If no tier matches, it uses the first activity."
           },
           "effectRegion": {
             "label": "Effect area",
@@ -973,7 +976,7 @@
           },
           "disarmDc": {
             "label": "Disarm DC",
-            "hint": "Thieves' tools check."
+            "hint": "Dexterity check using thieves’ tools."
           },
           "failure": {
             "label": "Failed disarm"
@@ -1075,7 +1078,7 @@
       "GateOpen": "Open anyway",
       "Disarm": "Disarm the trap",
       "Door": {
-        "Legend": "DAS · Trapped door",
+        "Legend": "DAS Legacy · Trapped door",
         "Hint": "For a door: a trap that goes off when it opens (click on the door or the engine's menu), and / or when picking its lock fails. Without an effect area, it only hits whoever opens it.",
         "Enabled": "Trapped",
         "Actor": "Trap actor (UUID, or drop an actor)",
@@ -1095,15 +1098,15 @@
         "SourceHidden": "Hidden source"
       },
       "Token": {
-        "Legend": "DAS · Trap",
-        "Hint": "This creature is a trap (a DMG 2024 trap, or any NPC you tick here). Its placed token is the trap: hidden from players, it goes off when a creature walks onto its squares (or onto the trigger picked below), on the creatures of its squares (or of the effect area picked below). Set on the prototype token, these settings are copied to every token placed; each placed token keeps its own state.",
+        "Legend": "DAS Legacy · Trap",
+        "Hint": "Treat this NPC as a hidden trap. Entering its space or the selected trigger activates the trap against creatures in its space or effect area. Each placed token inherits the prototype settings and tracks its own state.",
         "TriggerRegion": "Trigger (region UUID; empty: the token's squares)",
         "EffectRegion": "Effect area (region UUID; empty: the token's squares)",
         "Height": "Height (a creature flying higher passes)",
         "Source": "Source (region or tile UUID; empty: the token when the trigger is elsewhere)",
         "HiddenEnabled": "Hidden trigger",
         "SourceHidden": "Hidden source (the token, when the trigger is elsewhere)",
-        "Region": "{name} (DAS · Trap)"
+        "Region": "{name} (DAS Legacy · Trap)"
       },
       "ThisLever": "this lever",
       "GateTextUse": "You have spotted a trap on {name}. What do you do?",
@@ -1128,11 +1131,11 @@
       "Configure": "Trap settings"
     },
     "TrapSections": {
-      "SheetTrap": "DAS · Trap (sections)",
-      "SheetContainer": "DAS · Container (sections)",
+      "SheetTrap": "DAS Legacy · Trap (sections)",
+      "SheetContainer": "DAS Legacy · Container (sections)",
       "Trap": {
         "Legend": "Trap",
-        "Hint": "What strikes: the trap actor (a DMG 2024 trap, or a homemade NPC), its activity, its place in the initiative."
+        "Hint": "Choose the trap actor, its activity and its initiative count."
       },
       "Area": {
         "Legend": "Area",
@@ -1189,7 +1192,7 @@
     },
     "MechanismZone": {
       "Hint": "A lever, a button or a pressure plate: on click (within reach) or when a token steps in, the active GM performs its actions — open or lock a door, turn a light on, show a tile, play a sound, set off a trap, run a macro. As a toggle, each use undoes the previous one.",
-      "Sheet": "DAS · Mechanism (actions)",
+      "Sheet": "DAS Legacy · Mechanism (actions)",
       "Activation": {
         "click": "On click",
         "enter": "When a token steps in",
@@ -1251,7 +1254,7 @@
         "Door": "Door",
         "Light": "Light",
         "MacroHint": "Drop a macro onto the field, or paste its UUID.",
-        "NoTrap": "No trap here: click a « DAS · Trap » region or a trap token.",
+        "NoTrap": "No trap here: click a « DAS Legacy · Trap » region or a trap token.",
         "Type": {
           "door": "Door",
           "light": "Light",
@@ -1394,7 +1397,7 @@
       "NewHint": "XP outside combat: a challenge, a negotiation, a milestone. Every character of the party is ticked.",
       "None": "No encounter recorded. They show here at the end of a combat; « New » makes one by hand.",
       "Off": {
-        "das": "XP handling is switched off in DAS (DAS settings, XP tab).",
+        "das": "XP handling is switched off in DAS Legacy (DAS Legacy settings, XP tab).",
         "dnd5e": "XP is switched off in dnd5e (level advancement without XP): nothing is given."
       },
       "CombatName": "Combat — {scene}, round {round}",
@@ -1413,11 +1416,12 @@
       "Given": "given",
       "Bonus": "Bonus (noncombat challenge, milestone)",
       "Reason": "Why (optional)",
-      "ChallengeHint": "DMG rule: a noncombat challenge or a milestone is worth the XP of an encounter of this difficulty for the ticked characters.",
+      "ChallengeHint": "For a noncombat challenge or milestone, add up the 2014 XP thresholds for the selected characters at their respective levels and the chosen difficulty.",
       "Challenge": {
-        "low": "Low",
-        "moderate": "Moderate",
-        "high": "High"
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard",
+        "deadly": "Deadly"
       },
       "Members": "Characters",
       "NoMembers": "No character.",
@@ -1479,8 +1483,8 @@
           "Party": "The whole party"
         },
         "Manage": {
-          "Name": "Handle XP with DAS",
-          "Hint": "Off by default: DAS leaves XP alone (no encounter record, no window, no button). On: the XP window, its shortcuts and the settings below. Nothing happens either when dnd5e levels up without XP."
+          "Name": "Handle XP with DAS Legacy",
+          "Hint": "Off by default: DAS Legacy leaves XP alone (no encounter record, no window, no button). On: the XP window, its shortcuts and the settings below. Nothing happens either when dnd5e levels up without XP."
         },
         "Toolbar": {
           "Name": "XP button in the toolbar",
@@ -1609,17 +1613,20 @@
       "Nothing": "Nothing to put in.",
       "Op": "{who} puts something in {container}",
       "ForcedWhat": "{who} put something in {container}"
+    },
+    "Legacy": {
+      "Standby": "DAS Legacy Loot & Trade requires DAS Legacy Core 0.304.0 or later, Legacy (2014) rules, and Midi-QOL disabled."
     }
   },
   "TYPES": {
     "RegionBehavior": {
-      "darsh-loot.container": "DAS · Container",
-      "darsh-loot.macro": "DAS · Click macro",
-      "darsh-loot.scene": "DAS · To scene",
-      "darsh-loot.document": "DAS · Open document",
-      "darsh-loot.trap": "DAS · Trap",
-      "darsh-loot.trapTrigger": "DAS · Trap trigger",
-      "darsh-loot.mechanism": "DAS · Mechanism"
+      "darsh-loot.container": "DAS Legacy · Container",
+      "darsh-loot.macro": "DAS Legacy · Click macro",
+      "darsh-loot.scene": "DAS Legacy · To scene",
+      "darsh-loot.document": "DAS Legacy · Open document",
+      "darsh-loot.trap": "DAS Legacy · Trap",
+      "darsh-loot.trapTrigger": "DAS Legacy · Trap trigger",
+      "darsh-loot.mechanism": "DAS Legacy · Mechanism"
     }
   }
 }

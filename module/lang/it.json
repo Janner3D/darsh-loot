@@ -60,12 +60,12 @@
         "None": "Nessun messaggio"
       },
       "AutoTreasure": {
-        "Name": "Tesoro delle creature (DMG)",
-        "Hint": "Tira il tesoro individuale di una creatura in base al suo GS (DMG 2024): monete, oppure gemme (Arcano) e oggetti d'arte (Reliquie) se il modulo della Guida del Dungeon Master è attivo. Una creatura senza preferenza di tesoro non ha nulla. Tirato quando il GM distribuisce il bottino di fine combattimento, altrimenti alla prima perquisizione del cadavere."
+        "Name": "Tesoro individuale (2014)",
+        "Hint": "Genera il tesoro di umanoidi e creature con una preferenza di tesoro in base al GS. Il tiro avviene alla distribuzione del bottino dopo il combattimento o alla prima perquisizione del corpo. Le tabelle personalizzate valgono anche per le altre creature."
       },
       "Pockets": {
         "Name": "Tasche degli umanoidi",
-        "Hint": "Gli umanoidi possono anche portare con sé qualche oggetto comune (razioni, candele, una torcia, un ninnolo…) del Manuale del Giocatore, oppure dell'SRD di dnd5e in sua assenza."
+        "Hint": "Gli umanoidi possono portare anche oggetti comuni del SRD 2014, come razioni o candele."
       },
       "TheftHostile": {
         "Name": "Un ladro scoperto si fa dei nemici",
@@ -98,8 +98,8 @@
       },
       "CombatLoot": {
         "Name": "Saccheggio durante il combattimento",
-        "Hint": "Se i personaggi possono perquisire i corpi, aprire i forzieri e raccogliere dai mucchi mentre è in corso un combattimento. Costa l'azione Utilizzare: prendere da un corpo o da un forziere consuma l'azione del turno del personaggio (una volta per fonte e per turno); raccogliere da un mucchio a terra resta gratuito (un'interazione con un oggetto); guardare non costa nulla. Gratuito: non si spende nulla. Mai: chiuso fino alla fine del combattimento, come prima. Il commercio con i mercanti e il borseggio restano fuori dal combattimento.",
-        "Action": "Sì, prendere costa l'azione Utilizzare",
+        "Hint": "In modalità azione, guardare è gratuito. Prendere da un corpo o da un forziere costa un’azione per fonte per turno. Raccogliere da terra e usare una leva semplice condividono un’interazione gratuita per turno nel modulo. Le successive costano un’azione. Mani Veloci consente di usare un’azione bonus se non restano azioni. La modalità gratuita elimina i costi di saccheggio. Disattivare impedisce di saccheggiare in combattimento. Commercio e borseggio restano fuori dal combattimento.",
+        "Action": "Sì, con l’azione Usare un Oggetto",
         "Free": "Sì, gratuito",
         "Off": "No, dopo il combattimento"
       },
@@ -167,9 +167,9 @@
       }
     },
     "SettingsWindow": {
-      "Title": "DAS · Loot & Trade — impostazioni",
+      "Title": "DAS Legacy · Loot & Trade (2014) — impostazioni",
       "Menu": {
-        "Name": "Impostazioni di DAS · Loot & Trade",
+        "Name": "Impostazioni di DAS Legacy · Loot & Trade (2014)",
         "Label": "Apri le impostazioni",
         "Hint": "Perquisizione, bottino, contenitori e trappole, organizzati in schede."
       },
@@ -186,7 +186,7 @@
       "Tool": {
         "tables": {
           "Name": "Tabelle generiche dei contenitori",
-          "Hint": "Sette tabelle del bottino (forziere, barile, cassa, libreria, scrivania, altare, sacca da accampamento) in «Bottino — tabelle». Oggetti del Manuale del Giocatore, oppure gli stessi dell'SRD di dnd5e in sua assenza.",
+          "Hint": "Crea sette tabelle di bottino per contenitori con gli oggetti del SRD 2014.",
           "Button": "Crea le tabelle"
         },
         "lootRules": {
@@ -244,11 +244,11 @@
         },
         "hoard": {
           "label": "Tesoro accumulato",
-          "hint": "Tesoro accumulato casuale (DMG 2024) di questa fascia di GS: monete e oggetti magici, tirati una sola volta alla prima apertura."
+          "hint": "Alla prima apertura genera il tesoro per questa fascia di GS. Può includere monete, gemme, oggetti d’arte e oggetti magici del SRD 2014."
         },
         "theme": {
           "label": "Tema del tesoro",
-          "hint": "Arcano: gemme; Reliquie: oggetti d'arte; oggetti magici tirati sulle tabelle di quel tema (Qualsiasi: 1d4 per oggetto)."
+          "hint": "Regola opzionale della casa. Il tema rende più probabili alcuni oggetti di valore e oggetti magici."
         },
         "rolled": {
           "label": "Già tirato",
@@ -295,9 +295,12 @@
       "camp": "Sacca da accampamento",
       "MenuName": "Tabelle generiche dei contenitori",
       "MenuLabel": "Crea le tabelle",
-      "MenuHint": "Crea in questo mondo le tabelle generiche del bottino (forziere, barile, cassa, libreria, scrivania, altare, sacca da accampamento) con oggetti del Manuale del Giocatore (oppure gli stessi dell'SRD di dnd5e in sua assenza), nella cartella «Bottino — tabelle». Le tabelle già create vengono lasciate così come sono.",
+      "MenuHint": "Crea tabelle per forzieri, barili, casse, librerie, scrivanie, altari e borse da campo con oggetti del SRD 2014. Le tabelle esistenti rimangono invariate.",
       "Created": "{count} tabella/e creata/e in «Bottino — tabelle».",
-      "NeedPHB": "Non sono disponibili né il Manuale del Giocatore né il compendio dell'equipaggiamento dell'SRD di dnd5e."
+      "NeedPHB": "Il compendio di equipaggiamento del SRD 2014 (dnd5e.items) non è disponibile.",
+      "Trinket": "Gingillo",
+      "Gem": "Gemma",
+      "Art": "Oggetto d’arte"
     },
     "Steal": {
       "Title": "Borseggio: {name}",
@@ -361,8 +364,8 @@
       "Folder": "Non morti animati",
       "Chat": "{caster} rianima {corpse}: {undead} si rialza.",
       "Someone": "Qualcuno",
-      "NotRaisable": "Si può rianimare solo il cadavere di un umanoide di taglia Piccola o Media.",
-      "NeedMM": "Né il Manuale dei Mostri né il compendio delle creature dell'SRD di dnd5e contengono questo non morto.",
+      "NotRaisable": "Scegli un cadavere umanoide valido. Animare Morti richiede un umanoide Piccolo o Medio. Dito della Morte può creare solo uno zombi.",
+      "NeedMM": "Questo non morto manca dal compendio delle creature del SRD 2014 (dnd5e.monsters).",
       "Busy": "Questo cadavere è già in corso di rianimazione."
     },
     "Drop": {
@@ -649,8 +652,8 @@
       }
     },
     "TileZone": {
-      "HudTooltip": "Crea una zona DAS con la forma di questo tile",
-      "Title": "Tile → zona DAS",
+      "HudTooltip": "Crea una zona DAS Legacy con la forma di questo tile",
+      "Title": "Tile → zona DAS Legacy",
       "Type": "Tipo di zona",
       "Name": "Nome",
       "Macro": "Macro",
@@ -681,7 +684,7 @@
           },
           "skill": {
             "label": "Abilità",
-            "hint": "L'abilità che permette di trovarla: Percezione (azione Ricerca) o Indagare (azione Studio)."
+            "hint": "Scegli la prova per l’azione Cercare, Saggezza (Percezione) o Intelligenza (Indagare)."
           },
           "dc": {
             "label": "CD di individuazione",
@@ -721,7 +724,7 @@
         "TrapSource": "Noti da dove colpisce una trappola."
       },
       "Wall": {
-        "Legend": "DAS · Nascosto",
+        "Legend": "DAS Legacy · Nascosto",
         "Hint": "Porta segreta o muro etereo: una volta trovato con la Percezione passiva o con \"Cerca nei dintorni\", diventa una porta normale o smette di bloccare la vista.",
         "Enabled": "Nascosto",
         "Skill": "Abilità",
@@ -748,11 +751,11 @@
       "FIELDS": {
         "actor": {
           "label": "Attore trappola",
-          "hint": "L'attore che \"lancia\" la trappola (una trappola del DMG 2024, o un PNG fatto in casa), senza token sulla mappa."
+          "hint": "Scegli un attore trappola o un PNG personalizzato. La sua attività si attiva senza pedina sulla mappa."
         },
         "activity": {
           "label": "Attività",
-          "hint": "Quella usata dalla trappola. “In base al livello dei bersagli”: una trappola del DMG 2024 ha un'attività per fascia di livello (1–4, 5–10…); quando scatta viene scelta quella che comprende il livello dei bersagli (il personaggio di livello più alto, altrimenti il GS più alto), in mancanza la prima."
+          "hint": "Scegli un’attività. La selezione per livello usa il livello del personaggio più alto o, in assenza di personaggi, il GS più alto. Se nessuna fascia corrisponde, usa la prima attività."
         },
         "triggerRegion": {
           "label": "Innesco",
@@ -826,7 +829,7 @@
         },
         "disarmDc": {
           "label": "CD per disinnescare",
-          "hint": "Prova con gli arnesi da scasso."
+          "hint": "Prova di Destrezza con gli arnesi da scasso."
         },
         "failure": {
           "label": "Disinnesco fallito"
@@ -881,12 +884,12 @@
       }
     },
     "TrapRelay": {
-      "Name": "DAS · Innesco di trappola",
-      "Hint": "Aggiunto da DAS · Loot & Trade alla regione scelta come innesco di una trappola: un token che vi entra fa scattare quella trappola. Niente da impostare.",
+      "Name": "DAS Legacy · Innesco di trappola",
+      "Hint": "Aggiunto da DAS Legacy · Loot & Trade (2014) alla regione scelta come innesco di una trappola: un token che vi entra fa scattare quella trappola. Niente da impostare.",
       "FIELDS": {
         "trap": {
           "label": "Trappola",
-          "hint": "Il comportamento DAS · Trappola che questa regione fa scattare."
+          "hint": "Il comportamento DAS Legacy · Trappola che questa regione fa scattare."
         }
       }
     },
@@ -905,11 +908,11 @@
       "SurprisedHint": "Colto alla sprovvista: nessuno aveva individuato la trappola (Svantaggio all'Iniziativa). Tienine conto per il suo tiro salvezza."
     },
     "Pack": {
-      "Outils": "DAS · Loot & Trade · Strumenti del GM"
+      "Outils": "DAS Legacy · Loot & Trade (2014) · Strumenti del GM"
     },
     "Macro": {
       "ConvertItemPiles": {
-        "NeedModule": "È richiesto DAS · Loot & Trade (darsh-loot) 0.13.0 o successivo (il modulo è attivo?).",
+        "NeedModule": "Attiva DAS Legacy Loot & Trade (darsh-loot) 0.28.0 o successivo.",
         "GMOnly": "Solo per il GM.",
         "Title": "Importazione dei mercanti di Item Piles",
         "Intro": "“Resoconto” non modifica nulla: elenca i mercanti che verrebbero importati.",
@@ -942,11 +945,11 @@
           },
           "actor": {
             "label": "Attore trappola",
-            "hint": "L'attore che \"lancia\" la trappola (una trappola del DMG 2024, o un PNG fatto in casa), senza token sulla mappa."
+            "hint": "Scegli un attore trappola o un PNG personalizzato. La sua attività si attiva senza pedina sulla mappa."
           },
           "activity": {
             "label": "Attività",
-            "hint": "Quella usata dalla trappola. “In base al livello dei bersagli”: la fascia di livello del DMG 2024 che comprende il livello dei bersagli, in mancanza la prima."
+            "hint": "Scegli un’attività. La selezione per livello usa il livello del personaggio più alto o, in assenza di personaggi, il GS più alto. Se nessuna fascia corrisponde, usa la prima attività."
           },
           "effectRegion": {
             "label": "Area d'effetto",
@@ -973,7 +976,7 @@
           },
           "disarmDc": {
             "label": "CD per disinnescare",
-            "hint": "Prova con gli arnesi da scasso."
+            "hint": "Prova di Destrezza con gli arnesi da scasso."
           },
           "failure": {
             "label": "Disinnesco fallito"
@@ -1075,7 +1078,7 @@
       "GateOpen": "Apri comunque",
       "Disarm": "Disinnesca la trappola",
       "Door": {
-        "Legend": "DAS · Porta con trappola",
+        "Legend": "DAS Legacy · Porta con trappola",
         "Hint": "Per una porta: una trappola che scatta quando si apre (clic sulla porta o menu del motore), e / o quando si fallisce nello scassinarne la serratura. Senza area d'effetto, colpisce solo chi la apre.",
         "Enabled": "Con trappola",
         "Actor": "Attore trappola (UUID, o trascina un attore)",
@@ -1095,15 +1098,15 @@
         "SourceHidden": "Origine nascosta"
       },
       "Token": {
-        "Legend": "DAS · Trappola",
-        "Hint": "Questa creatura è una trappola (una trappola del DMG 2024, o qualsiasi PNG spuntato qui). Il suo token collocato è la trappola: nascosto ai giocatori, scatta quando una creatura cammina sulle sue caselle (o sull'innesco scelto più in basso), colpendo le creature nelle sue caselle (o nell'area d'effetto scelta più in basso). Definite sul token prototipo, queste impostazioni vengono copiate su ogni token collocato; ogni token collocato conserva il proprio stato.",
+        "Legend": "DAS Legacy · Trappola",
+        "Hint": "Questo PNG diventa una trappola nascosta. Entrare nel suo spazio o nell’area di attivazione fa scattare la trappola contro le creature nel suo spazio o nell’area d’effetto. Ogni pedina eredita le impostazioni del prototipo e mantiene il proprio stato.",
         "TriggerRegion": "Innesco (UUID di una regione; vuoto: le caselle del token)",
         "EffectRegion": "Area d'effetto (UUID di una regione; vuoto: le caselle del token)",
         "Height": "Altezza (una creatura che vola più in alto passa)",
         "Source": "Origine (UUID di una regione o di una tile; vuoto: il token quando l'innesco è altrove)",
         "HiddenEnabled": "Innesco nascosto",
         "SourceHidden": "Origine nascosta (il token, quando l'innesco è altrove)",
-        "Region": "{name} (DAS · Trappola)"
+        "Region": "{name} (DAS Legacy · Trappola)"
       },
       "ThisLever": "questa leva",
       "GateTextUse": "Hai individuato una trappola su {name}. Che cosa fai?",
@@ -1128,11 +1131,11 @@
       "Configure": "Impostazioni della trappola"
     },
     "TrapSections": {
-      "SheetTrap": "DAS · Trappola (a sezioni)",
-      "SheetContainer": "DAS · Contenitore (a sezioni)",
+      "SheetTrap": "DAS Legacy · Trappola (a sezioni)",
+      "SheetContainer": "DAS Legacy · Contenitore (a sezioni)",
       "Trap": {
         "Legend": "Trappola",
-        "Hint": "Ciò che colpisce: l'attore trappola (una trappola del DMG 2024, o un PNG fatto in casa), la sua attività, il suo posto nell'ordine di Iniziativa."
+        "Hint": "Scegli l’attore della trappola, la sua attività e il valore di iniziativa."
       },
       "Area": {
         "Legend": "Area d'effetto",
@@ -1189,7 +1192,7 @@
     },
     "MechanismZone": {
       "Hint": "Una leva, un pulsante o una piastra a pressione: al clic (entro la portata) o quando vi entra un token, il GM attivo esegue le sue azioni — aprire o chiudere a chiave una porta, accendere una luce, mostrare una tile, riprodurre un suono, far scattare una trappola, eseguire una macro. A due posizioni, ogni utilizzo annulla il precedente.",
-      "Sheet": "DAS · Meccanismo (azioni)",
+      "Sheet": "DAS Legacy · Meccanismo (azioni)",
       "Activation": {
         "click": "Al clic",
         "enter": "Quando vi entra un token",
@@ -1251,7 +1254,7 @@
         "Door": "Porta",
         "Light": "Luce",
         "MacroHint": "Trascina una macro sul campo, o incolla il suo UUID.",
-        "NoTrap": "Nessuna trappola qui: clicca una regione « DAS · Trappola » o un token trappola.",
+        "NoTrap": "Nessuna trappola qui: clicca una regione « DAS Legacy · Trappola » o un token trappola.",
         "Type": {
           "door": "Porta",
           "light": "Luce",
@@ -1394,7 +1397,7 @@
       "NewHint": "PE fuori dal combattimento: una sfida, una negoziazione, una tappa. Tutti i personaggi del gruppo sono spuntati.",
       "None": "Nessun incontro registrato. Compaiono qui alla fine di un combattimento; «Nuovo» ne crea uno a mano.",
       "Off": {
-        "das": "La gestione dei PE è disattivata in DAS (impostazioni di DAS, scheda PE).",
+        "das": "La gestione dei PE è disattivata in DAS Legacy (impostazioni di DAS Legacy, scheda PE).",
         "dnd5e": "I PE sono disattivati in dnd5e (avanzamento di livello senza PE): non viene dato nulla."
       },
       "CombatName": "Combattimento — {scene}, round {round}",
@@ -1413,11 +1416,12 @@
       "Given": "dati",
       "Bonus": "Bonus (sfida non di combattimento, tappa)",
       "Reason": "Motivo (facoltativo)",
-      "ChallengeHint": "Regola del DMG: una sfida non di combattimento o una tappa vale i PE di un incontro di questa difficoltà per i personaggi spuntati.",
+      "ChallengeHint": "Per una sfida fuori dal combattimento o un traguardo, somma le soglie di PE del 2014 dei personaggi selezionati in base al livello di ciascuno e alla difficoltà scelta.",
       "Challenge": {
-        "low": "Bassa",
-        "moderate": "Moderata",
-        "high": "Alta"
+        "easy": "Facile",
+        "medium": "Medio",
+        "hard": "Difficile",
+        "deadly": "Letale"
       },
       "Members": "Personaggi",
       "NoMembers": "Nessun personaggio.",
@@ -1479,8 +1483,8 @@
           "Party": "Tutto il gruppo"
         },
         "Manage": {
-          "Name": "Gestisci i PE con DAS",
-          "Hint": "Disattivato per impostazione predefinita: DAS non tocca i PE (nessun registro degli incontri, nessuna finestra, nessun pulsante). Attivato: la finestra dei PE, le sue scorciatoie e le impostazioni qui sotto. Non succede nulla nemmeno quando dnd5e fa salire di livello senza PE."
+          "Name": "Gestisci i PE con DAS Legacy",
+          "Hint": "Disattivato per impostazione predefinita: DAS Legacy non tocca i PE (nessun registro degli incontri, nessuna finestra, nessun pulsante). Attivato: la finestra dei PE, le sue scorciatoie e le impostazioni qui sotto. Non succede nulla nemmeno quando dnd5e fa salire di livello senza PE."
         },
         "Toolbar": {
           "Name": "Pulsante PE nella barra degli strumenti",
@@ -1609,17 +1613,20 @@
       "Nothing": "Niente da riporre.",
       "Op": "Deposito di {who} in {container}",
       "ForcedWhat": "{who} ha riposto qualcosa in {container}"
+    },
+    "Legacy": {
+      "Standby": "DAS Legacy Loot & Trade richiede DAS Legacy Core 0.304.0 o successivo, le regole Legacy (2014) e Midi-QOL disattivato."
     }
   },
   "TYPES": {
     "RegionBehavior": {
-      "darsh-loot.container": "DAS · Contenitore",
-      "darsh-loot.macro": "DAS · Macro al clic",
-      "darsh-loot.scene": "DAS · Verso una scena",
-      "darsh-loot.document": "DAS · Apri un documento",
-      "darsh-loot.trap": "DAS · Trappola",
-      "darsh-loot.trapTrigger": "DAS · Innesco di trappola",
-      "darsh-loot.mechanism": "DAS · Meccanismo"
+      "darsh-loot.container": "DAS Legacy · Contenitore",
+      "darsh-loot.macro": "DAS Legacy · Macro al clic",
+      "darsh-loot.scene": "DAS Legacy · Verso una scena",
+      "darsh-loot.document": "DAS Legacy · Apri un documento",
+      "darsh-loot.trap": "DAS Legacy · Trappola",
+      "darsh-loot.trapTrigger": "DAS Legacy · Innesco di trappola",
+      "darsh-loot.mechanism": "DAS Legacy · Meccanismo"
     }
   }
 }

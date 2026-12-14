@@ -16,7 +16,7 @@ const CHANGE = ["gp", "sp", "cp"];
 /** Ordre de paiement : de la plus grosse pièce à la plus petite. */
 const LARGEST_FIRST = ["pp", "gp", "ep", "sp", "cp"];
 
-/** Attitudes d'un marchand (PHB 2024 : amical, indifférent, hostile) et ce qu'elles font aux prix. */
+/** Attitudes d'un marchand (modificateurs facultatifs : amical, indifférent, hostile) et ce qu'elles font aux prix. */
 export const ATTITUDES = Object.freeze({
   friendly: { buy: 0.9, sell: 1.1 },
   indifferent: { buy: 1, sell: 1 },
@@ -26,7 +26,7 @@ export const ATTITUDES = Object.freeze({
 /** Ce qu'un marchand fait d'un objet volé : « own » ne refuse que ce qu'on lui a volé, « refuse » tout, « fence » rachète à bas prix. */
 export const STOLEN_POLICIES = Object.freeze(["own", "refuse", "fence"]);
 
-/** Un marchand par défaut : il vend au prix, rachète à moitié prix (PHB 2024, « Selling Equipment »). */
+/** Un marchand par défaut : il vend au prix, rachète à moitié prix (PHB 2014, « Selling Equipment »). */
 export const DEFAULT_MERCHANT = Object.freeze({
   enabled: false,
   buy: 1,

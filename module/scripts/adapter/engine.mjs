@@ -7,6 +7,14 @@ import { tokenDistance } from "./dnd5e.mjs";
 
 const ENGINE_ID = "dnd5e-combat";
 
+// Both editions retain the upstream package ID. Check the edition before registering hooks.
+export function legacyWorld(ready=false) {
+  const core = game.modules.get(ENGINE_ID);
+  return !!core?.active && (core.url === "https://github.com/Janner3D/dnd5e-combat" || !!core.title?.startsWith("DAS Legacy"))
+    && game.system.id === "dnd5e" && game.settings.get("dnd5e", "rulesVersion") === "legacy"
+    && !game.modules.get("midi-qol")?.active && (!ready || !!core.api?.active);
+}
+
 /**
  * Le hook public du moteur à chaque étape d'une action (son SPEC §5.6, runtime/engine.mjs `publish`) :
  * `(resolution, event)`, résolution en lecture seule.
@@ -88,7 +96,7 @@ export function engineTargeting() {
   const fn = engineApi()?.ui?.targeting;
   if ( typeof fn !== "function" ) return null;
   try { return fn() ?? null; }
-  catch(err) { return null; }
+  catch { return null; }
 }
 
 /**
@@ -161,7 +169,12 @@ function engineApi() {
  */
 export function engineIdentifier(item) {
   const own = item?.system?.identifier ?? "";
-  try { return engineApi()?.content?.identifierOf?.(item)?.id ?? own; }
+  if ( String(item?.system?.source?.rules) === "2024" ) return "";
+  try {
+    const content = engineApi()?.content;
+    if ( content?.of?.(item)?.withoutDas ) return "";
+    return content?.identifierOf?.(item)?.id ?? own;
+  }
   catch { return own; }
 }
 
@@ -183,7 +196,7 @@ export function engineStopWalks() {
   const fn = engineApi()?.stopWalks;
   if ( typeof fn !== "function" ) return false;
   try { fn(); return true; }
-  catch(err) { return false; }
+  catch { return false; }
 }
 
 /**

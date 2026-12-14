@@ -1,7 +1,7 @@
 /**
  * Vol à la tire (SPEC §3.3) — règles pures, testées par tests/theft.test.mjs.
  *
- * PHB 2024 : Escamotage (Dextérité) sert à « faire les poches ». Le DD de base est la Perception passive de la victime
+ * PHB 2014 : Escamotage (Dextérité) sert à « faire les poches ». Règle optionnelle de Loot : le DD de base est la Perception passive de la victime
  * (ou son jet de Perception si elle est sur ses gardes), au moins 10, majoré par la valeur et le poids de l'objet visé :
  * voler est difficile, et l'objet le plus précieux est le plus dur à subtiliser. Ce qui est porté (armure, arme en main)
  * ne se vole pas ; au-delà de 15 lb, rien ne se glisse dans une poche.

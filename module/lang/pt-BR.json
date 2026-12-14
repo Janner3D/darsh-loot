@@ -60,12 +60,12 @@
         "None": "Nenhuma mensagem"
       },
       "AutoTreasure": {
-        "Name": "Tesouro das criaturas (Livro do Mestre)",
-        "Hint": "Sorteia o tesouro individual de uma criatura por seu ND (Livro do Mestre 2024): moedas, ou gemas (Arcana) e objetos de arte (Relíquias) se o módulo do Livro do Mestre estiver ativo. Uma criatura sem preferência de tesouro não recebe nada. Sorteado quando o mestre distribui o saque de fim de combate; caso contrário, na primeira revista do cadáver."
+        "Name": "Tesouro individual (2014)",
+        "Hint": "Gere o tesouro de humanoides e criaturas com preferência de tesouro conforme o ND. A rolagem ocorre ao distribuir o saque após o combate ou na primeira busca no corpo. Tabelas personalizadas ainda podem se aplicar a outras criaturas."
       },
       "Pockets": {
         "Name": "Bolsos de humanoides",
-        "Hint": "Humanoides também podem carregar alguns itens comuns (rações, velas, tocha, bugiganga…) do Livro do Jogador, ou do SRD do dnd5e sem ele."
+        "Hint": "Humanoides também podem carregar itens comuns do SRD de 2014, como rações ou velas."
       },
       "TheftHostile": {
         "Name": "Ladrões descobertos criam inimigos",
@@ -126,8 +126,8 @@
       },
       "CombatLoot": {
         "Name": "Saque durante o combate",
-        "Hint": "Se os personagens podem revistar corpos, abrir baús e pegar itens de pilhas enquanto um combate está em andamento. Custa a ação Usar: pegar algo de um corpo ou baú gasta a ação do turno do personagem (uma vez por fonte e por turno); pegar de uma pilha no chão continua gratuito (uma interação com objeto); olhar não custa nada. Gratuito: nada é gasto. Nunca: fechado até o fim do combate, como antes. Comércio com mercadores e furto continuam fora de combate.",
-        "Action": "Sim, pegar custa a ação Usar",
+        "Hint": "No modo de ação, olhar é grátis. Retirar de um corpo ou baú custa uma ação por fonte a cada turno. Pegar algo do chão e usar uma alavanca simples compartilham uma interação gratuita por turno no módulo. As demais custam uma ação. Mãos Rápidas permite usar uma ação bônus quando não restam ações. O modo gratuito dispensa os custos de saque. Desativar impede saques em combate. Comércio e furto de bolsos ficam fora de combate.",
+        "Action": "Sim, com a ação Usar um Objeto",
         "Free": "Sim, gratuito",
         "Off": "Não, após o combate"
       },
@@ -214,11 +214,11 @@
         },
         "hoard": {
           "label": "Tesouro acumulado",
-          "hint": "Tesouro acumulado aleatório (Livro do Mestre 2024) para essa faixa de ND: moedas e itens mágicos, sorteados uma vez na primeira abertura."
+          "hint": "Na primeira abertura, gere o tesouro para esta faixa de ND. Pode incluir moedas, gemas, objetos de arte e itens mágicos do SRD de 2014."
         },
         "theme": {
           "label": "Tema do tesouro",
-          "hint": "Arcana: gemas; Relíquias: objetos de arte; itens mágicos das tabelas desse tema (Qualquer: 1d4 por item)."
+          "hint": "Regra da casa opcional. O tema aumenta a chance de certos objetos de valor e itens mágicos."
         },
         "rolled": {
           "label": "Já sorteado",
@@ -265,9 +265,12 @@
       "camp": "Bolsa de acampamento",
       "MenuName": "Tabelas genéricas de contêineres",
       "MenuLabel": "Criar as tabelas",
-      "MenuHint": "Cria neste mundo tabelas genéricas de saque (baú, barril, caixote, estante, escrivaninha, altar e bolsa de acampamento) com itens do Livro do Jogador (ou os mesmos do SRD do dnd5e sem ele), na pasta \"Saque — tabelas\". Tabelas já existentes não são modificadas.",
+      "MenuHint": "Crie tabelas para baús, barris, caixas, estantes, escrivaninhas, altares e bolsas de acampamento com itens do SRD de 2014. As tabelas existentes permanecem intactas.",
       "Created": "{count} tabela(s) criada(s) em \"Saque — tabelas\".",
-      "NeedPHB": "Nem o Livro do Jogador nem o compêndio de equipamentos do SRD do dnd5e estão disponíveis."
+      "NeedPHB": "O compêndio de equipamentos do SRD de 2014 (dnd5e.items) está indisponível.",
+      "Trinket": "Bugiganga",
+      "Gem": "Gema",
+      "Art": "Objeto de arte"
     },
     "Steal": {
       "Title": "Bater carteira: {name}",
@@ -331,8 +334,8 @@
       "Folder": "Mortos-vivos reanimados",
       "Chat": "{caster} reanima {corpse}: {undead} se ergue.",
       "Someone": "Alguém",
-      "NotRaisable": "Somente o cadáver de um humanoide Pequeno ou Médio pode ser reanimado.",
-      "NeedMM": "Nem o Manual dos Monstros nem o compêndio de criaturas do SRD do dnd5e têm este morto-vivo.",
+      "NotRaisable": "Escolha um cadáver humanoide válido. Animar Mortos requer um humanoide Pequeno ou Médio. Dedo da Morte só pode criar um zumbi.",
+      "NeedMM": "Este morto-vivo não consta no compêndio de criaturas do SRD de 2014 (dnd5e.monsters).",
       "Busy": "Este cadáver já está sendo reanimado."
     },
     "Drop": {
@@ -619,8 +622,8 @@
       }
     },
     "TileZone": {
-      "HudTooltip": "Criar uma zona DAS no formato deste tile",
-      "Title": "Tile → zona DAS",
+      "HudTooltip": "Criar uma zona DAS Legacy no formato deste tile",
+      "Title": "Tile → zona DAS Legacy",
       "Type": "Tipo de zona",
       "Name": "Nome",
       "Macro": "Macro",
@@ -651,7 +654,7 @@
           },
           "skill": {
             "label": "Perícia",
-            "hint": "Perícia usada para encontrá-lo: Percepção (ação Procurar) ou Investigação (ação Estudar)."
+            "hint": "Escolha o teste da ação Procurar, Sabedoria (Percepção) ou Inteligência (Investigação)."
           },
           "dc": {
             "label": "CD de detecção",
@@ -691,7 +694,7 @@
         "TrapSource": "Você percebe de onde vem o efeito de uma armadilha."
       },
       "Wall": {
-        "Legend": "DAS · Oculto",
+        "Legend": "DAS Legacy · Oculto",
         "Hint": "Porta secreta ou parede etérea: quando encontrada por Percepção passiva ou por \"Vasculhar os arredores\", passa a ser uma porta normal ou deixa de bloquear a visão.",
         "Enabled": "Oculta",
         "Skill": "Perícia",
@@ -718,11 +721,11 @@
       "FIELDS": {
         "actor": {
           "label": "Ator da armadilha",
-          "hint": "Ator que \"conjura\" a armadilha (uma armadilha do Livro do Mestre 2024 ou um NPC personalizado), sem token no mapa."
+          "hint": "Escolha um ator de armadilha ou um PNJ personalizado. A atividade funciona sem um token no mapa."
         },
         "activity": {
           "label": "Atividade",
-          "hint": "A atividade que a armadilha usa. « Pelo nível dos alvos »: uma armadilha do Livro do Mestre 2024 tem uma atividade por faixa de níveis (1–4, 5–10…); ao ser acionada, escolhe a faixa que inclui o nível dos alvos (nível do personagem mais alto ou, se não houver, maior ND); caso contrário, a primeira."
+          "hint": "Escolha uma atividade. A seleção por nível usa o maior nível de personagem ou, na ausência de personagens, o maior ND. Se não houver faixa correspondente, usa a primeira atividade."
         },
         "effectRegion": {
           "label": "Área de efeito (0.16.0)",
@@ -749,7 +752,7 @@
         },
         "disarmDc": {
           "label": "CD para desarmar",
-          "hint": "Teste com ferramentas de ladrão."
+          "hint": "Teste de Destreza com ferramentas de ladrão."
         },
         "failure": {
           "label": "Falha ao desarmar"
@@ -851,21 +854,21 @@
       }
     },
     "TrapRelay": {
-      "Name": "DAS · Gatilho de armadilha",
-      "Hint": "Adicionado pelo DAS · Loot & Trade na região escolhida como gatilho de uma armadilha: um token que entra nela dispara essa armadilha. Nada a configurar.",
+      "Name": "DAS Legacy · Gatilho de armadilha",
+      "Hint": "Adicionado pelo DAS Legacy · Loot & Trade (2014) na região escolhida como gatilho de uma armadilha: um token que entra nela dispara essa armadilha. Nada a configurar.",
       "FIELDS": {
         "trap": {
           "label": "Armadilha",
-          "hint": "O comportamento DAS · Armadilha que esta região dispara."
+          "hint": "O comportamento DAS Legacy · Armadilha que esta região dispara."
         }
       }
     },
     "Pack": {
-      "Outils": "DAS · Loot & Trade · Ferramentas do mestre"
+      "Outils": "DAS Legacy · Loot & Trade (2014) · Ferramentas do mestre"
     },
     "Macro": {
       "ConvertItemPiles": {
-        "NeedModule": "É necessário o DAS · Loot & Trade (darsh-loot) 0.13.0 ou superior (o módulo está ativo?).",
+        "NeedModule": "Ative DAS Legacy Loot & Trade (darsh-loot) 0.28.0 ou superior.",
         "GMOnly": "Somente o mestre.",
         "Title": "Importar comerciantes do Item Piles",
         "Intro": "\"Relatório\" não modifica nada: apenas lista os comerciantes que seriam importados.",
@@ -898,11 +901,11 @@
           },
           "actor": {
             "label": "Ator da armadilha",
-            "hint": "O ator que \"conjura\" a armadilha (uma armadilha do DMG 2024, ou um PNJ feito à mão), sem token no mapa."
+            "hint": "Escolha um ator de armadilha ou um PNJ personalizado. A atividade funciona sem um token no mapa."
           },
           "activity": {
             "label": "Atividade",
-            "hint": "A atividade que a armadilha usa. « Pelo nível dos alvos »: a faixa de níveis do Livro do Mestre 2024 que inclui o nível dos alvos; caso contrário, a primeira."
+            "hint": "Escolha uma atividade. A seleção por nível usa o maior nível de personagem ou, na ausência de personagens, o maior ND. Se não houver faixa correspondente, usa a primeira atividade."
           },
           "effectRegion": {
             "label": "Área de efeito",
@@ -929,7 +932,7 @@
           },
           "disarmDc": {
             "label": "CD para desarmar",
-            "hint": "Teste com ferramentas de ladrão."
+            "hint": "Teste de Destreza com ferramentas de ladrão."
           },
           "failure": {
             "label": "Falha ao desarmar"
@@ -1031,7 +1034,7 @@
       "GateOpen": "Abrir mesmo assim",
       "Disarm": "Desarmar a armadilha",
       "Door": {
-        "Legend": "DAS · Porta com armadilha",
+        "Legend": "DAS Legacy · Porta com armadilha",
         "Hint": "Para uma porta: uma armadilha que dispara quando ela se abre (clique na porta ou menu do motor), e / ou quando a tentativa de abrir a fechadura falha. Sem área de efeito, atinge só quem abre.",
         "Enabled": "Com armadilha",
         "Actor": "Ator da armadilha (UUID, ou solte um ator)",
@@ -1051,15 +1054,15 @@
         "SourceHidden": "Origem oculta"
       },
       "Token": {
-        "Legend": "DAS · Armadilha",
-        "Hint": "Esta criatura é uma armadilha (uma armadilha do Livro do Mestre 2024 ou qualquer NPC que você marcar aqui). Seu token colocado na cena é a armadilha: oculto para os jogadores, ele é acionado quando uma criatura entra nas casas que ocupa (ou no gatilho selecionado abaixo) e atinge as criaturas nessas casas (ou na área de efeito selecionada abaixo). Quando definidas no token de protótipo, estas configurações são copiadas para cada token colocado na cena; cada token colocado mantém seu próprio estado.",
+        "Legend": "DAS Legacy · Armadilha",
+        "Hint": "Este PNJ vira uma armadilha oculta. Entrar no espaço dela ou no gatilho selecionado ativa a armadilha contra as criaturas no espaço ou na área de efeito. Cada token herda os ajustes do protótipo e mantém seu próprio estado.",
         "TriggerRegion": "Gatilho (UUID de região; em branco: as casas ocupadas pelo token)",
         "EffectRegion": "Área de efeito (UUID de região; em branco: as casas ocupadas pelo token)",
         "Height": "Altura (uma criatura que voe mais alto pode passar)",
         "Source": "Origem (UUID de região ou tile; em branco: o token, quando o gatilho está em outro local)",
         "HiddenEnabled": "Gatilho oculto",
         "SourceHidden": "Origem oculta (o token, quando o gatilho está em outro local)",
-        "Region": "{name} (DAS · Armadilha)"
+        "Region": "{name} (DAS Legacy · Armadilha)"
       },
       "ThisLever": "esta alavanca",
       "GateTextUse": "Você avistou uma armadilha em {name}. O que faz?",
@@ -1098,11 +1101,11 @@
       "Configure": "Configurações da armadilha"
     },
     "TrapSections": {
-      "SheetTrap": "DAS · Armadilha (seções)",
-      "SheetContainer": "DAS · Contêiner (seções)",
+      "SheetTrap": "DAS Legacy · Armadilha (seções)",
+      "SheetContainer": "DAS Legacy · Contêiner (seções)",
       "Trap": {
         "Legend": "Armadilha",
-        "Hint": "O que atinge os alvos: o ator da armadilha (uma armadilha do Livro do Mestre 2024 ou um NPC personalizado), sua atividade e sua posição na Iniciativa."
+        "Hint": "Escolha o ator da armadilha, a atividade e a iniciativa."
       },
       "Area": {
         "Legend": "Área",
@@ -1158,9 +1161,9 @@
       "Disarm": "Desarmando…"
     },
     "SettingsWindow": {
-      "Title": "DAS · Loot & Trade — configurações",
+      "Title": "DAS Legacy · Loot & Trade (2014) — configurações",
       "Menu": {
-        "Name": "Configurações de DAS · Loot & Trade",
+        "Name": "Configurações de DAS Legacy · Loot & Trade (2014)",
         "Label": "Abrir configurações",
         "Hint": "Busca, saque, contêineres e armadilhas, em abas."
       },
@@ -1177,7 +1180,7 @@
       "Tool": {
         "tables": {
           "Name": "Tabelas genéricas de contêineres",
-          "Hint": "Sete tabelas de saque (baú, barril, caixote, estante de livros, escrivaninha, altar e bolsa de acampamento) em \"Saque — tabelas\". Itens do Livro do Jogador, ou os mesmos do SRD do dnd5e sem ele.",
+          "Hint": "Crie sete tabelas de saque para recipientes com itens do SRD de 2014.",
           "Button": "Criar as tabelas"
         },
         "lootRules": {
@@ -1189,7 +1192,7 @@
     },
     "MechanismZone": {
       "Hint": "Uma alavanca, um botão ou uma placa de pressão: ao clicar (ao alcance) ou quando um token entra, o MJ ativo executa as suas ações — abrir ou trancar uma porta, acender uma luz, mostrar um tile, tocar um som, disparar uma armadilha, executar uma macro. Como alavanca de duas posições, cada uso desfaz o anterior.",
-      "Sheet": "DAS · Mecanismo (ações)",
+      "Sheet": "DAS Legacy · Mecanismo (ações)",
       "Activation": {
         "click": "Ao clicar",
         "enter": "Quando um token entra",
@@ -1251,7 +1254,7 @@
         "Door": "Porta",
         "Light": "Luz",
         "MacroHint": "Arraste uma macro para o campo ou cole seu UUID.",
-        "NoTrap": "Nenhuma armadilha aqui: clique em uma região « DAS · Armadilha » ou em um token de armadilha.",
+        "NoTrap": "Nenhuma armadilha aqui: clique em uma região « DAS Legacy · Armadilha » ou em um token de armadilha.",
         "Type": {
           "door": "Porta",
           "light": "Luz",
@@ -1394,7 +1397,7 @@
       "NewHint": "XP fora de combate: um desafio, uma negociação, um marco. Todos os personagens do grupo ficam marcados.",
       "None": "Nenhum encontro registrado. Eles aparecem aqui ao fim de um combate; « Novo » cria um manualmente.",
       "Off": {
-        "das": "A gestão de XP está desativada no DAS (configurações do DAS, aba XP).",
+        "das": "A gestão de XP está desativada no DAS Legacy (configurações do DAS Legacy, aba XP).",
         "dnd5e": "XP está desativado no dnd5e (avanço de nível sem XP): nada é concedido."
       },
       "CombatName": "Combate — {scene}, rodada {round}",
@@ -1413,11 +1416,12 @@
       "Given": "concedido",
       "Bonus": "Bônus (desafio fora de combate, marco)",
       "Reason": "Motivo (opcional)",
-      "ChallengeHint": "Regra do Livro do Mestre: um desafio fora de combate ou um marco vale o XP de um encontro dessa dificuldade para os personagens marcados.",
+      "ChallengeHint": "Para um desafio fora de combate ou um marco, some os limites de XP de 2014 dos personagens selecionados conforme o nível de cada um e a dificuldade escolhida.",
       "Challenge": {
-        "low": "Baixa",
-        "moderate": "Moderada",
-        "high": "Alta"
+        "easy": "Fácil",
+        "medium": "Médio",
+        "hard": "Difícil",
+        "deadly": "Mortal"
       },
       "Members": "Personagens",
       "NoMembers": "Nenhum personagem.",
@@ -1479,8 +1483,8 @@
           "Party": "O grupo inteiro"
         },
         "Manage": {
-          "Name": "Gerenciar XP com o DAS",
-          "Hint": "Desativado por padrão: o DAS não mexe no XP (sem registro de encontros, sem janela, sem botão). Ativado: a janela de XP, seus atalhos e as configurações abaixo. Também nada acontece quando o dnd5e sobe de nível sem XP."
+          "Name": "Gerenciar XP com o DAS Legacy",
+          "Hint": "Desativado por padrão: o DAS Legacy não mexe no XP (sem registro de encontros, sem janela, sem botão). Ativado: a janela de XP, seus atalhos e as configurações abaixo. Também nada acontece quando o dnd5e sobe de nível sem XP."
         },
         "Toolbar": {
           "Name": "Botão de XP na barra de ferramentas",
@@ -1609,17 +1613,20 @@
       "Nothing": "Nada para guardar.",
       "Op": "Depósito de {who} em {container}",
       "ForcedWhat": "{who} guardou algo em {container}"
+    },
+    "Legacy": {
+      "Standby": "DAS Legacy Loot & Trade exige DAS Legacy Core 0.304.0 ou superior, as regras Legacy (2014) e o Midi-QOL desativado."
     }
   },
   "TYPES": {
     "RegionBehavior": {
-      "darsh-loot.container": "DAS · Contêiner",
-      "darsh-loot.macro": "DAS · Macro por clique",
-      "darsh-loot.scene": "DAS · Ir para cena",
-      "darsh-loot.document": "DAS · Abrir documento",
-      "darsh-loot.trap": "DAS · Armadilha",
-      "darsh-loot.trapTrigger": "DAS · Gatilho de armadilha",
-      "darsh-loot.mechanism": "DAS · Mecanismo"
+      "darsh-loot.container": "DAS Legacy · Contêiner",
+      "darsh-loot.macro": "DAS Legacy · Macro por clique",
+      "darsh-loot.scene": "DAS Legacy · Ir para cena",
+      "darsh-loot.document": "DAS Legacy · Abrir documento",
+      "darsh-loot.trap": "DAS Legacy · Armadilha",
+      "darsh-loot.trapTrigger": "DAS Legacy · Gatilho de armadilha",
+      "darsh-loot.mechanism": "DAS Legacy · Mecanismo"
     }
   }
 }

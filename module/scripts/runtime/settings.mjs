@@ -51,7 +51,7 @@ export function registerSettings() {
     choices: { off: "DLO.Settings.ClickToLoot.Off", reach: "DLO.Settings.ClickToLoot.Reach", walk: "DLO.Settings.ClickToLoot.Walk" }
   });
   // 0.25.0 (user's decision, 2026-12-06): corpses, chests and ground piles open during a combat too — taking from a corpse or a chest
-  // costs the Utilize action (core/combat-loot.mjs), or nothing, or the old closed behaviour.
+  // costs the Use an Object action (core/combat-loot.mjs), or nothing, or the old closed behaviour.
   game.settings.register(MODULE_ID, "combatLoot", {
     name: "DLO.Settings.CombatLoot.Name", hint: "DLO.Settings.CombatLoot.Hint",
     scope: "world", config: true, type: String, default: "action",

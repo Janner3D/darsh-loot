@@ -1,57 +1,42 @@
-/**
- * Trésor d'un cadavre (SPEC §3.1, étape 2) — règles pures, testées par tests/treasure.test.mjs.
- *
- * DMG 2024, « Monster Treasure Preferences » (dnd-dungeon-masters-guide.content, page ur0r2zuMASyRpcr4) : « Tous » et
- * les thèmes (Arcanes, Armement, Ustensiles, Reliques) désignent le TRÉSOR DE REPAIRE ; seul le trésor individuel est
- * sur la créature. Sur un cadavre on tire donc le trésor individuel (page EBcNErEifQuAkTR5) pour toute créature qui a
- * une préférence de trésor, et son thème décide seulement de la forme : gemmes (Arcanes), objets d'art (Reliques),
- * pièces sinon (page fQpftaSbOhQlbEJK, « Treasure Themes »). Le repaire se tirera avec les conteneurs (étape 3).
- */
+/** 2014 coin rolls. Each purse can contain multiple denominations. */
+const tier = cr => Number(cr) >= 17 ? 17 : Number(cr) >= 11 ? 11 : Number(cr) >= 5 ? 5 : 0;
+const PURSES = {
+  0: [[30, { cp: "5d6" }], [60, { sp: "4d6" }], [70, { ep: "3d6" }], [95, { gp: "3d6" }], [100, { pp: "1d6" }]],
+  5: [[30, { cp: "4d6 * 100", ep: "1d6 * 10" }], [60, { sp: "6d6 * 10", gp: "2d6 * 10" }],
+    [70, { ep: "3d6 * 10", gp: "2d6 * 10" }], [95, { gp: "4d6 * 10" }], [100, { gp: "2d6 * 10", pp: "3d6" }]],
+  11: [[20, { sp: "4d6 * 100", gp: "1d6 * 100" }], [35, { ep: "1d6 * 100", gp: "1d6 * 100" }],
+    [75, { gp: "2d6 * 100", pp: "1d6 * 10" }], [100, { gp: "2d6 * 100", pp: "2d6 * 10" }]],
+  17: [[15, { ep: "2d6 * 1000", gp: "8d6 * 100" }], [55, { gp: "1d6 * 1000", pp: "1d6 * 100" }],
+    [100, { gp: "1d6 * 1000", pp: "2d6 * 100" }]]
+};
 
-/** Trésor individuel aléatoire par FP (DMG 2024) : dés × multiplicateur, dans une monnaie. */
-export const INDIVIDUAL_TREASURE = [
-  { maxCr: 4, dice: "3d6", mult: 1, denom: "gp" },
-  { maxCr: 10, dice: "2d8", mult: 10, denom: "gp" },
-  { maxCr: 16, dice: "2d10", mult: 10, denom: "pp" },
-  { maxCr: Infinity, dice: "2d8", mult: 100, denom: "pp" }
-];
+export function individualRow(cr, percentile) {
+  return PURSES[tier(cr)].find(([upper]) => percentile <= upper)?.[1] ?? {};
+}
 
-/**
- * Trésor de repaire aléatoire (DMG 2024, « Treasure Hoards », page BPBTY8qIVTjIZ9Zl), par tranche de FP :
- * pièces (dés × multiplicateur, en po) et nombre d'objets magiques.
- */
+// The coins use legacy CR bands. Extras are original optional draws from the open system pack,
+// independent of any premium book tables. Themes are retained as GM preferences only.
 export const HOARDS = {
-  0: { dice: "2d4", mult: 100, magic: "1d4 - 1" },
-  5: { dice: "8d10", mult: 100, magic: "1d3" },
-  11: { dice: "8d8", mult: 1000, magic: "1d4" },
-  17: { dice: "6d10", mult: 10000, magic: "1d6" }
+  0: { coins: { cp: "6d6 * 100", sp: "3d6 * 100", gp: "2d6 * 10" }, extra: "2d6 * 10", magic: "1d4 - 2" },
+  5: { coins: { cp: "2d6 * 100", sp: "2d6 * 1000", gp: "6d6 * 100", pp: "3d6 * 10" }, extra: "3d6 * 50", magic: "1d4 - 1" },
+  11: { coins: { gp: "4d6 * 1000", pp: "5d6 * 100" }, extra: "3d6 * 250", magic: "1d6 - 1" },
+  17: { coins: { gp: "12d6 * 1000", pp: "8d6 * 1000" }, extra: "3d6 * 1000", magic: "2d4 - 2" }
 };
-
-/** Thèmes de trésor (Monster Manual 2024) qui ont leurs tables d'objets magiques dans le DMG. */
 export const THEMES = ["arcana", "armaments", "implements", "relics"];
-
-/**
- * Rareté d'un objet magique par tranche (DMG 2024, tables « Level 1-4 » … « Level 17-20», d100) : seuil haut de
- * chaque rareté. Les tranches de niveau des personnages sont prises pour les tranches de FP du repaire.
- */
 export const RARITY = {
-  0: [[54, "common"], [91, "uncommon"], [100, "rare"]],
-  5: [[30, "common"], [81, "uncommon"], [98, "rare"], [100, "veryRare"]],
-  11: [[11, "common"], [34, "uncommon"], [70, "rare"], [93, "veryRare"], [100, "legendary"]],
-  17: [[20, "rare"], [64, "veryRare"], [100, "legendary"]]
+  0: [[70, "common"], [100, "uncommon"]],
+  5: [[60, "uncommon"], [100, "rare"]],
+  11: [[70, "rare"], [100, "veryRare"]],
+  17: [[75, "veryRare"], [100, "legendary"]]
 };
-
-/** La rareté d'un objet magique pour un d100 dans une tranche. */
 export function rarityFor(band, roll) {
   return RARITY[band].find(([max]) => roll <= max)?.[1] ?? RARITY[band].at(-1)[1];
 }
-
-/** Le thème de la table d'objets magiques : celui du trésor, ou 1d4 si « Tous » / sans thème (DMG, « Random Magic Items »). */
 export function themeFor(theme, d4) {
   return THEMES.includes(theme) ? theme : THEMES[Math.min(Math.max(d4, 1), 4) - 1];
 }
 
-/** Valeurs des gemmes et des objets d'art du DMG 2024 (tables « N GP Gemstones », « N GP Art Objects »). */
+/** Valeurs des gemmes et des objets d'art du règles 2014 (tables « N GP Gemstones », « N GP Art Objects »). */
 export const GEM_VALUES = [5000, 1000, 500, 100, 50, 10];
 export const ART_VALUES = [7500, 2500, 750, 250, 25];
 
@@ -59,15 +44,10 @@ export const ART_VALUES = [7500, 2500, 750, 250, 25];
 const GP = { pp: 10, gp: 1, ep: 0.5, sp: 0.1, cp: 0.01 };
 
 /** La créature a-t-elle un trésor (toute préférence, « Individuel », « Tous » ou un thème) ? */
-export function hasTreasure(preferences) {
-  return new Set(preferences ?? []).size > 0;
+export function hasTreasure(preferences, type) {
+  return type === "humanoid" || new Set(preferences ?? []).size > 0;
 }
 
-/** La ligne de trésor individuel d'un FP (un FP inconnu compte comme 0). */
-export function individualRow(cr) {
-  const value = Number(cr) || 0;
-  return INDIVIDUAL_TREASURE.find(row => value <= row.maxCr);
-}
 
 /**
  * Découpe une somme en objets de valeur, du plus précieux au moins précieux, sans dépasser la somme.
@@ -117,18 +97,14 @@ export function toCoins(gp, denom) {
   return { gp };
 }
 
-/**
- * Ce qu'un humanoïde a dans les poches (table du module, d10). `items` : identifiants d'objets du PHB
- * (`Compendium.dnd-players-handbook.equipment.Item.<id>`) et quantités ; `trinket` : une babiole de la table
- * « Trinkets » du PHB.
- */
+/** Original pocket draws from the system's 2014 equipment pack. */
 export const POCKETS = [
   { range: [1, 4], items: [] },
-  { range: [5, 5], items: [{ id: "phbagRations0000", quantity: "1d3" }] },
-  { range: [6, 6], items: [{ id: "phbagCandle00000", quantity: "1d2" }] },
-  { range: [7, 7], items: [{ id: "phbagTorch000000", quantity: 1 }, { id: "phbagTinderbox00", quantity: 1 }] },
-  { range: [8, 8], items: [{ id: "phbgstPlayingcar", quantity: 1 }] },
-  { range: [9, 9], items: [{ id: "phbagString00000", quantity: 1 }, { id: "phbagSignalWhist", quantity: 1 }] },
+  { range: [5, 5], items: [{ id: "f4w4GxBi0nYXmhX4", quantity: "1d3" }] },
+  { range: [6, 6], items: [{ id: "0NoBBP3MMkvJlwZY", quantity: "1d2" }] },
+  { range: [7, 7], items: [{ id: "BnOCLuNWhVvzHLjl", quantity: 1 }, { id: "DNOSEAvF4Oh1DlWy", quantity: 1 }] },
+  { range: [8, 8], items: [{ id: "YwlHI3BVJapz4a3E", quantity: 1 }] },
+  { range: [9, 9], items: [{ id: "5fJn3LQ2eQG7luEO", quantity: 1 }, { id: "z67d1DZzqDPmgEwP", quantity: 1 }] },
   { range: [10, 10], items: [], trinket: true }
 ];
 export const POCKETS_FORMULA = "1d10";

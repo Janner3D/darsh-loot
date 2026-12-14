@@ -60,6 +60,6 @@ export function traceTileOutline(tile) {
 export function tileShape(tile) {
   let points = null;
   try { points = traceTileOutline(tile); }
-  catch(err) { points = null; }
+  catch { points = null; }
   return points ? { points, traced: true } : { points: tileFootprint(tile), traced: false };
 }

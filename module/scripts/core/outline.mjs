@@ -178,7 +178,7 @@ export function footprint({ x, y, width: w, height: h, rotation=0, anchorX=0, an
 export function prettyName(src) {
   if ( !src ) return "";
   let base = String(src).split("/").pop() ?? "";
-  try { base = decodeURIComponent(base); } catch(err) { /* nom laissé tel quel */ }
+  try { base = decodeURIComponent(base); } catch { /* nom laissé tel quel */ }
   base = base.replace(/\.[a-z0-9]+$/i, "");
   return base.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/(^|\s)\S/g, c => c.toUpperCase());
 }

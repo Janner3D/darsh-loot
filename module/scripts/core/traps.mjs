@@ -1,17 +1,17 @@
 /**
- * Les DD d'un piège du DMG 2024, lus dans le texte de sa capacité (SPEC §3.12). Le DMG ne les range dans aucun champ : ils
+ * Les DD d'un piège configuré, lus dans le texte de sa capacité (SPEC §3.12). Le DMG ne les range dans aucun champ : ils
  * sont dans le paragraphe « Détection et désarmement », sous forme de liens de jet de dnd5e (`[[/check prc 15]]`,
  * `[[/check DC prc 10]]`, `[[/check skill=inv dc=15]]`), qui gardent la même forme en anglais et en français.
  *
  * - **Détection** : parmi les tests de Perception ou d'Investigation, le plus petit DD (un piège peut en avoir deux : le
  *   glyphe de la statue, DD 10, et sa dalle, DD 15 — repérer l'un ou l'autre, c'est repérer le piège).
- * - **Désamorçage** : le test d'Escamotage (outils de voleur) s'il y en a un ; le DMG dit alors qu'un échec déclenche le
+ * - **Désamorçage** : le test d'outils de voleur (Escamotage si importé) s'il y en a un ; le DMG dit alors qu'un échec déclenche le
  *   piège (l'aiguille empoisonnée). Sans test, le piège se neutralise une fois repéré (fil à couper, pointe à caler) : DD 1,
  *   un échec ne fait rien.
  */
 
 const DETECT = new Set(["prc", "inv"]);
-const DISARM = new Set(["slt"]);
+const DISARM = new Set(["thief", "slt"]);
 
 /** Les tests `[[/check …]]` d'un texte : `{ skill, dc }` (compétence en abrégé dnd5e, DD). */
 export function checksIn(text) {
@@ -22,7 +22,9 @@ export function checksIn(text) {
       const [key, value] = token.includes("=") ? token.split("=") : [null, token];
       const k = key?.toLowerCase();
       if ( (k === "dc") && /^\d+$/.test(value) ) dc = Number(value);
-      else if ( ["skill", "ability"].includes(k) ) skill ??= value.toLowerCase();
+      else if ( (k === "tool" || !k) && value.toLowerCase() === "thief" ) skill = "thief";
+      else if ( k === "skill" && skill !== "thief" ) skill = value.toLowerCase();
+      else if ( k === "ability" ) skill ??= value.toLowerCase();
       else if ( !k && /^\d+$/.test(value) ) dc ??= Number(value);
       else if ( !k && /^[a-z]{3}$/i.test(value) && (value.toLowerCase() !== "dc") ) skill ??= value.toLowerCase();
     }
@@ -40,7 +42,7 @@ export function trapChecks(texts) {
   const checks = texts.flatMap(t => checksIn(t));
   const detect = checks.filter(c => DETECT.has(c.skill)).sort((a, b) => a.dc - b.dc)[0] ?? null;
   if ( !detect ) return null;
-  const disarm = checks.find(c => DISARM.has(c.skill)) ?? null;
+  const disarm = checks.find(c => c.skill === "thief") ?? checks.find(c => DISARM.has(c.skill)) ?? null;
   return {
     hidden: { skill: detect.skill, dc: detect.dc },
     disarmDc: disarm ? disarm.dc : 1,
@@ -49,7 +51,7 @@ export function trapChecks(texts) {
 }
 
 /**
- * La tranche de niveaux qu'une activité de piège annonce dans son nom (DMG 2024 : « Déclenchement (niveaux 1 à 4) »,
+ * La tranche de niveaux qu'une activité de piège annonce dans son nom (exemple : « Déclenchement (niveaux 1 à 4) »,
  * « Trigger (Levels 5–10) ») : `{ min, max }`, ou null si le nom n'en dit rien.
  */
 export function tierRange(name) {
@@ -157,7 +159,7 @@ export function firedUpdate(trap, now) {
 
 /** Les tailles dnd5e, de la plus petite à la plus grande (`CONFIG.DND5E.actorSizes`), recopiées pour rester pur. */
 /**
- * 2026-10-28 (demande de l'utilisateur) : un piège est un objet (DMG 2024, « Objects ») — immunisé aux dégâts de poison et psychiques,
+ * 2026-10-28 (demande de l'utilisateur) : un piège est un objet (DMG 2014, « Objects ») — immunisé aux dégâts de poison et psychiques,
  * et aux états qu'un objet ne peut pas subir (tout sauf Invisible). Les immunités du MJ restent ; on n'ajoute que ce qui manque.
  */
 export const TRAP_DAMAGE_IMMUNITIES = Object.freeze(["poison", "psychic"]);
@@ -221,7 +223,7 @@ const clone = o => JSON.parse(JSON.stringify(o ?? {}));
 /* ---- piège porté par un acteur (étape 11 bis) ---- */
 
 /**
- * Un acteur piège à sa nature : un PNJ au type de créature libre « Trap » (les pièges du DMG 2024 : `details.type.value` « custom »,
+ * Un acteur piège à sa nature : un PNJ au type de créature libre « Trap » (les pièges configuré : `details.type.value` « custom »,
  * `custom` « Trap ») ou « Piège » (traduit). `type` : `system.details.type` de dnd5e.
  */
 export function isTrapCreatureType(type) {

@@ -20,7 +20,7 @@
  */
 import { MODULE_ID, loc, log, setting, sceneSetting } from "../shared.mjs";
 import { route, routeClaim } from "./router.mjs";
-import { askGM } from "./take.mjs";
+import { askGM, requireObjectCost, spendObject } from "./take.mjs";
 import { channel, feedbackCard, SOUNDS } from "./feedback.mjs";
 import { waitForDice, newRollMessage } from "../adapter/dice.mjs";
 import { haltScene } from "./hidden.mjs";
@@ -104,7 +104,7 @@ function targetsOf(h, triggerer) {
 
 /**
  * L'activité du piège : celle qui est nommée ; sinon, parmi les activités du premier objet qui en a, celle de la tranche de
- * niveaux des cibles (un piège du DMG 2024 en a une par tranche, core/traps.mjs `pickTier`), à défaut la première.
+ * niveaux des cibles (un piège configuré en a une par tranche, core/traps.mjs `pickTier`), à défaut la première.
  */
 async function activityOf(h, targets=[]) {
   const actor = h.trap.actor ? await fromUuid(h.trap.actor) : null;
@@ -210,7 +210,7 @@ async function useOnTargets(activity, scene, targets, modes={}) {
   if ( viewed ) canvas.tokens.setTargets(targets.map(t => t.id), { mode: "replace" });
   const given = Object.fromEntries(targets.filter(t => modes[t.uuid]).map(t => [t.uuid, modes[t.uuid]]));
   try {
-    // Sans gabarit : la zone d'effet est la nôtre. Un piège du DMG 2024 en déclare un (la Statue au souffle de feu : un cône
+    // Sans gabarit : la zone d'effet est la nôtre. Un piège configuré en déclare un (la Statue au souffle de feu : un cône
     // de 15 ft) que dnd5e ferait poser à la souris (activity/mixin.mjs:449-451, `create.measuredTemplate`).
     await activity.use({ ...engineUsageConfig(), consume: false, create: { measuredTemplate: false } }, { configure: false },
       engineGivenTargetsMessage(given));
@@ -354,7 +354,7 @@ function entered(h, event) {
   // Étape 13 : un levier piégé ne part qu'au clic (runtime/mechanisms.mjs), pas quand on marche dessus.
   if ( !enterActivated(h) ) return;
   if ( !armedNow(h) || !lowEnough(h, token) || !heavyEnough(h, token) ) return;
-  if ( event.user?.isSelf ) { try { token.stopMovement(); } catch(err) { /* déjà arrêté */ } }
+  if ( event.user?.isSelf ) { try { token.stopMovement(); } catch { /* déjà arrêté */ } }
   if ( isActiveGM() ) fireTrap(h, token);
 }
 
@@ -635,7 +635,7 @@ export async function requestDisarm(target, looter, { confirm=true }={}) {
     return null;
   }
   const known = new Set(game.messages.keys());
-  const rolls = await looter.actor.rollToolCheck({ tool: "thief", target: h.trap.disarmDc }, { configure: false });
+  const rolls = await looter.actor.rollToolCheck({ tool: "thief", ability: "dex", target: h.trap.disarmDc }, { configure: false });
   const total = rolls?.[0]?.total;
   if ( total === undefined ) return null;
   await waitForDice(newRollMessage(known));
@@ -654,6 +654,7 @@ async function handleDisarm({ behavior: uuid, looter: looterUuid, total }, { use
   if ( !user.isGM && !anyKnown(h) ) throw new Error(loc("Refus.Introuvable"));
   if ( !user.isGM && (trapDistance(looter, h) > sceneSetting("reach", looter.parent)) ) throw new Error(loc("Refus.Loin"));
   if ( h.trap.disarmed ) return { ok: true };
+  await spendObject(requireObjectCost(looter));
   // 0.17.1 : l'issue se voit et s'entend chez tous — carte publique, texte flottant au-dessus du token, son (runtime/feedback.mjs).
   const names = { name: looter.name ?? "", trap: h.name || loc("TrapZone.ThisTrap") };
   if ( Number(total) >= h.trap.disarmDc ) {
@@ -677,7 +678,7 @@ async function handleDisarm({ behavior: uuid, looter: looterUuid, total }, { use
 
 /**
  * Chez le MJ : quand un piège reçoit son acteur (création, ou acteur changé), ses DD de détection et de désamorçage sont lus
- * dans le texte de ses capacités (core/traps.mjs : les liens de jet du DMG 2024). Une seule fois par acteur (marque
+ * dans le texte de ses capacités (core/traps.mjs : les liens de jet configuré). Une seule fois par acteur (marque
  * `checksFrom` sur une zone, `trapChecksFrom` sur un coffre ou une porte) : une retouche à la main n'est pas écrasée. Un acteur
  * sans test (fait main) : rien.
  */

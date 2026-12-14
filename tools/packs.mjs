@@ -43,7 +43,7 @@ async function assertUnlocked(dir) {
   if ( !fs.existsSync(dir) ) return;
   const db = new ClassicLevel(dir);
   try { await db.open(); }
-  catch(err) {
+  catch {
     console.error(`  ✗ ${path.relative(ROOT, dir)} est ouvert par Foundry : fermer le monde (ou désactiver le module), puis relancer.`);
     process.exit(1);
   }

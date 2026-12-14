@@ -203,3 +203,10 @@ describe("objectImmunities", () => {
     expect(objectImmunities(["poison", "psychic"], [], ["charmed"])["system.traits.ci.value"]).toEqual(["charmed"]);
   });
 });
+
+it("prioritizes legacy thieves’ tools checks over unrelated Sleight of Hand", () => {
+  const detected = "[[/check ability=wis skill=prc dc=14]] [[/check slt 10]]";
+  for ( const tool of ["[[/check ability=dex tool=thief dc=17]]", "[[/check dex thief 17]]"] ) {
+    expect(trapChecks([detected, tool])).toMatchObject({ hidden: { skill: "prc", dc: 14 }, disarmDc: 17 });
+  }
+});

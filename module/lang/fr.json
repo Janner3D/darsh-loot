@@ -60,12 +60,12 @@
         "None": "Aucun message"
       },
       "AutoTreasure": {
-        "Name": "Trésor des créatures (DMG)",
-        "Hint": "Tirer le trésor individuel d'une créature selon son FP (DMG 2024) : des pièces, ou des gemmes (Arcanes) et des objets d'art (Reliques) si le module Guide du maître est actif. Une créature sans préférence de trésor n'a rien. Tiré quand le MJ distribue le butin de fin de combat, sinon à la première fouille du cadavre."
+        "Name": "Trésor individuel (2014)",
+        "Hint": "Déterminez le trésor des humanoïdes et des créatures ayant une préférence de trésor selon leur FP. Le jet a lieu au partage du butin après le combat ou à la première fouille du corps. Les tables personnalisées restent disponibles pour les autres créatures."
       },
       "Pockets": {
         "Name": "Poches des humanoïdes",
-        "Hint": "Les humanoïdes peuvent aussi porter quelques objets ordinaires (rations, bougies, une torche, une babiole…) du Manuel des joueurs, ou du SRD de dnd5e sans lui."
+        "Hint": "Les humanoïdes peuvent aussi porter quelques objets ordinaires du SRD 2014, comme des rations ou des bougies."
       },
       "TheftHostile": {
         "Name": "Un voleur pris se fait des ennemis",
@@ -98,8 +98,8 @@
       },
       "CombatLoot": {
         "Name": "Fouille pendant le combat",
-        "Hint": "Fouiller les corps, ouvrir les coffres et ramasser dans les tas pendant un combat. Coûte l’action Utiliser : prendre dans un corps ou un coffre dépense l’action du tour du personnage (une fois par source et par tour) ; ramasser dans un tas au sol reste gratuit (une interaction avec un objet) ; regarder ne coûte rien. Gratuite : rien n’est dépensé. Jamais : fermé jusqu’à la fin du combat, comme avant. Le commerce avec les marchands et le vol à la tire restent hors combat.",
-        "Action": "Oui, prendre coûte l’action Utiliser",
+        "Hint": "En mode action, regarder est gratuit. Prélever sur un corps ou dans un coffre coûte une action par source et par tour. Ramasser au sol et utiliser un levier simple partagent une interaction gratuite par tour dans le module. Les suivantes coûtent une action. Mains lestes permet une action bonus si l’action est épuisée. Le mode gratuit supprime les coûts de pillage. La désactivation interdit le pillage en combat. Commerce et vol à la tire restent hors combat.",
+        "Action": "Oui, avec l’action Utiliser un objet",
         "Free": "Oui, gratuite",
         "Off": "Non, après le combat"
       },
@@ -167,9 +167,9 @@
       }
     },
     "SettingsWindow": {
-      "Title": "DAS · Loot & Trade — réglages",
+      "Title": "DAS Legacy · Loot & Trade (2014) — réglages",
       "Menu": {
-        "Name": "Réglages de DAS · Loot & Trade",
+        "Name": "Réglages de DAS Legacy · Loot & Trade (2014)",
         "Label": "Ouvrir les réglages",
         "Hint": "Fouille, butin, conteneurs et pièges, rangés en onglets."
       },
@@ -186,7 +186,7 @@
       "Tool": {
         "tables": {
           "Name": "Tables génériques de conteneurs",
-          "Hint": "Sept tables de butin (coffre, tonneau, caisse, bibliothèque, bureau, autel, sac de campement) dans « Butin — tables ». Objets du Manuel des joueurs, ou les mêmes du SRD de dnd5e sans lui.",
+          "Hint": "Créez sept tables de butin de conteneurs à partir des objets du SRD 2014.",
           "Button": "Créer les tables"
         },
         "lootRules": {
@@ -244,11 +244,11 @@
         },
         "hoard": {
           "label": "Trésor de repaire",
-          "hint": "Trésor de repaire aléatoire (DMG 2024) de cette tranche de FP : pièces et objets magiques, tirés une fois à la première ouverture."
+          "hint": "Au premier accès, tirez le trésor selon cette tranche de FP. Il peut contenir des pièces, des gemmes, des objets d’art et des objets magiques du SRD 2014."
         },
         "theme": {
           "label": "Thème du trésor",
-          "hint": "Arcanes : gemmes ; Reliques : objets d'art ; objets magiques tirés dans les tables de ce thème (Tous : 1d4 par objet)."
+          "hint": "Règle maison facultative. Le thème favorise certains objets précieux et magiques."
         },
         "rolled": {
           "label": "Déjà tiré",
@@ -295,9 +295,12 @@
       "camp": "Sac de campement",
       "MenuName": "Tables génériques de conteneurs",
       "MenuLabel": "Créer les tables",
-      "MenuHint": "Crée dans ce monde les tables de butin génériques (coffre, tonneau, caisse, bibliothèque, bureau, autel, sac de campement), faites d'objets du Manuel des joueurs (ou des mêmes du SRD de dnd5e sans lui), dans le dossier « Butin — tables ». Les tables déjà créées sont laissées telles quelles.",
+      "MenuHint": "Créez les tables des coffres, tonneaux, caisses, bibliothèques, bureaux, autels et sacs de camp avec les objets du SRD 2014. Les tables existantes restent intactes.",
       "Created": "{count} table(s) créée(s) dans « Butin — tables ».",
-      "NeedPHB": "Ni le Manuel des joueurs ni le compendium d'équipement du SRD de dnd5e ne sont disponibles."
+      "NeedPHB": "Le recueil d’équipement du SRD 2014 (dnd5e.items) est indisponible.",
+      "Trinket": "Babiole",
+      "Gem": "Gemme",
+      "Art": "Objet d’art"
     },
     "Steal": {
       "Title": "Vol à la tire : {name}",
@@ -361,8 +364,8 @@
       "Folder": "Morts-vivants animés",
       "Chat": "{caster} relève {corpse} : {undead} se dresse.",
       "Someone": "Quelqu'un",
-      "NotRaisable": "Seul le cadavre d'un humanoïde de taille Petite ou Moyenne peut être relevé.",
-      "NeedMM": "Ni le Monster Manual ni le compendium de créatures du SRD de dnd5e n'ont ce mort-vivant.",
+      "NotRaisable": "Choisissez un cadavre humanoïde valide. Animation des morts exige un humanoïde de taille P ou M. Doigt de mort ne peut créer qu’un zombi.",
+      "NeedMM": "Ce mort-vivant manque dans le recueil des créatures du SRD 2014 (dnd5e.monsters).",
       "Busy": "Ce cadavre est déjà en train d'être relevé."
     },
     "Drop": {
@@ -649,8 +652,8 @@
       }
     },
     "TileZone": {
-      "HudTooltip": "Créer une zone DAS de la forme de cette tuile",
-      "Title": "Tuile → zone DAS",
+      "HudTooltip": "Créer une zone DAS Legacy de la forme de cette tuile",
+      "Title": "Tuile → zone DAS Legacy",
       "Type": "Type de zone",
       "Name": "Nom",
       "Macro": "Macro",
@@ -681,7 +684,7 @@
           },
           "skill": {
             "label": "Compétence",
-            "hint": "Celle qui la trouve : Perception (Observation) ou Investigation (Étude)."
+            "hint": "Choisissez le test de l’action Chercher, Sagesse (Perception) ou Intelligence (Investigation)."
           },
           "dc": {
             "label": "DD de détection",
@@ -721,7 +724,7 @@
         "TrapSource": "Vous remarquez d'où frappe un piège."
       },
       "Wall": {
-        "Legend": "DAS · Caché",
+        "Legend": "DAS Legacy · Caché",
         "Hint": "Porte secrète ou mur éthéré : trouvé par Perception passive ou par « Fouiller les environs », il devient une porte ordinaire ou cesse de bloquer la vue.",
         "Enabled": "Caché",
         "Skill": "Compétence",
@@ -748,11 +751,11 @@
       "FIELDS": {
         "actor": {
           "label": "Acteur piège",
-          "hint": "L'acteur qui « lance » le piège (un piège du DMG 2024, ou un PNJ fait main), sans token sur la carte."
+          "hint": "Choisissez un piège ou un PNJ personnalisé. Son activité se déclenche sans pion sur la carte."
         },
         "activity": {
           "label": "Activité",
-          "hint": "Celle que lance le piège. « Selon le niveau des cibles » : un piège du DMG 2024 a une activité par tranche de niveaux (1–4, 5–10…) ; celle qui contient le niveau des cibles (le plus haut personnage, sinon le plus haut FP) est prise au déclenchement, à défaut la première."
+          "hint": "Choisissez une activité. La sélection par niveau utilise le niveau du personnage le plus élevé ou, sans personnage, le FP le plus élevé. Sans palier correspondant, le piège utilise la première activité."
         },
         "triggerRegion": {
           "label": "Déclencheur",
@@ -826,7 +829,7 @@
         },
         "disarmDc": {
           "label": "DD de désamorçage",
-          "hint": "Test d'outils de voleur."
+          "hint": "Test de Dextérité avec les outils de voleur."
         },
         "failure": {
           "label": "Échec du désamorçage"
@@ -881,12 +884,12 @@
       }
     },
     "TrapRelay": {
-      "Name": "DAS · Déclencheur de piège",
-      "Hint": "Ajouté par DAS · Butin et commerce sur la région choisie comme déclencheur d'un piège : un token qui y entre fait partir ce piège. Rien à régler.",
+      "Name": "DAS Legacy · Déclencheur de piège",
+      "Hint": "Ajouté par DAS Legacy · Butin et commerce (2014) sur la région choisie comme déclencheur d'un piège : un token qui y entre fait partir ce piège. Rien à régler.",
       "FIELDS": {
         "trap": {
           "label": "Piège",
-          "hint": "Le comportement « DAS · Piège » que cette région déclenche."
+          "hint": "Le comportement « DAS Legacy · Piège » que cette région déclenche."
         }
       }
     },
@@ -905,11 +908,11 @@
       "SurprisedHint": "Pris au dépourvu : personne n'avait repéré le piège (Désavantage à l'initiative). Pensez-y pour sa sauvegarde."
     },
     "Pack": {
-      "Outils": "DAS · Butin et commerce · Outils du MJ"
+      "Outils": "DAS Legacy · Butin et commerce (2014) · Outils du MJ"
     },
     "Macro": {
       "ConvertItemPiles": {
-        "NeedModule": "darsh-loot 0.13.0 ou plus récent est requis (module actif ?).",
+        "NeedModule": "Activez DAS Legacy Loot & Trade (darsh-loot) 0.28.0 ou une version ultérieure.",
         "GMOnly": "Réservé au MJ.",
         "Title": "Reprise des marchands d'Item Piles",
         "Intro": "« Rapport » ne modifie rien : il dit quels marchands seraient repris.",
@@ -942,11 +945,11 @@
           },
           "actor": {
             "label": "Acteur piège",
-            "hint": "L'acteur qui « lance » le piège (un piège du DMG 2024, ou un PNJ fait main), sans token sur la carte."
+            "hint": "Choisissez un piège ou un PNJ personnalisé. Son activité se déclenche sans pion sur la carte."
           },
           "activity": {
             "label": "Activité",
-            "hint": "Celle que lance le piège. « Selon le niveau des cibles » : la tranche de niveaux du DMG 2024 qui contient le niveau des cibles, à défaut la première."
+            "hint": "Choisissez une activité. La sélection par niveau utilise le niveau du personnage le plus élevé ou, sans personnage, le FP le plus élevé. Sans palier correspondant, le piège utilise la première activité."
           },
           "effectRegion": {
             "label": "Zone d'effet",
@@ -973,7 +976,7 @@
           },
           "disarmDc": {
             "label": "DD de désamorçage",
-            "hint": "Test d'outils de voleur."
+            "hint": "Test de Dextérité avec les outils de voleur."
           },
           "failure": {
             "label": "Échec du désamorçage"
@@ -1075,7 +1078,7 @@
       "GateOpen": "Ouvrir quand même",
       "Disarm": "Désamorcer le piège",
       "Door": {
-        "Legend": "DAS · Porte piégée",
+        "Legend": "DAS Legacy · Porte piégée",
         "Hint": "Pour une porte : un piège qui part quand elle s'ouvre (clic sur la porte ou menu du moteur), et / ou quand on rate son crochetage. Sans zone d'effet, il ne touche que celui qui ouvre.",
         "Enabled": "Piégée",
         "Actor": "Acteur piège (UUID, ou glisser un acteur)",
@@ -1095,15 +1098,15 @@
         "SourceHidden": "Source cachée"
       },
       "Token": {
-        "Legend": "DAS · Piège",
-        "Hint": "Cette créature est un piège (un piège du DMG 2024, ou n'importe quel PNJ coché ici). Son token posé est le piège : caché aux joueurs, il part quand une créature marche sur ses cases (ou sur le déclencheur choisi plus bas), sur les créatures de ses cases (ou de la zone d'effet choisie plus bas). Réglés sur le token prototype, ces réglages sont recopiés sur chaque token posé ; chaque token posé garde son propre état.",
+        "Legend": "DAS Legacy · Piège",
+        "Hint": "Ce PNJ devient un piège caché. Entrer dans son espace ou son déclencheur active le piège contre les créatures de son espace ou de sa zone d’effet. Chaque pion hérite des réglages du prototype et conserve son propre état.",
         "TriggerRegion": "Déclencheur (UUID d'une région ; vide : les cases du token)",
         "EffectRegion": "Zone d'effet (UUID d'une région ; vide : les cases du token)",
         "Height": "Hauteur (une créature qui vole plus haut passe)",
         "Source": "Source (UUID d'une région ou d'une tuile ; vide : le token quand le déclencheur est ailleurs)",
         "HiddenEnabled": "Déclencheur caché",
         "SourceHidden": "Source cachée (le token, quand le déclencheur est ailleurs)",
-        "Region": "{name} (DAS · Piège)"
+        "Region": "{name} (DAS Legacy · Piège)"
       },
       "ThisLever": "ce levier",
       "GateTextUse": "Vous avez repéré un piège sur {name}. Que faites-vous ?",
@@ -1128,11 +1131,11 @@
       "Configure": "Réglages du piège"
     },
     "TrapSections": {
-      "SheetTrap": "DAS · Piège (en sections)",
-      "SheetContainer": "DAS · Conteneur (en sections)",
+      "SheetTrap": "DAS Legacy · Piège (en sections)",
+      "SheetContainer": "DAS Legacy · Conteneur (en sections)",
       "Trap": {
         "Legend": "Piège",
-        "Hint": "Ce qui frappe : l'acteur piège (un piège du DMG 2024, ou un PNJ fait main), son activité, sa place dans l'initiative."
+        "Hint": "Choisissez l’acteur du piège, son activité et son rang d’initiative."
       },
       "Area": {
         "Legend": "Zone d'effet",
@@ -1189,7 +1192,7 @@
     },
     "MechanismZone": {
       "Hint": "Un levier, un bouton ou une dalle : au clic (à portée) ou quand un token y entre, le MJ actif fait ses actions — ouvrir ou verrouiller une porte, allumer une lumière, montrer une tuile, jouer un son, faire partir un piège, lancer une macro. À bascule, chaque fois inverse la précédente.",
-      "Sheet": "DAS · Mécanisme (actions)",
+      "Sheet": "DAS Legacy · Mécanisme (actions)",
       "Activation": {
         "click": "Au clic",
         "enter": "Quand un token y entre",
@@ -1251,7 +1254,7 @@
         "Door": "Porte",
         "Light": "Lumière",
         "MacroHint": "Glissez une macro sur le champ, ou collez son UUID.",
-        "NoTrap": "Aucun piège ici : cliquez la région d'un « DAS · Piège » ou un token piège.",
+        "NoTrap": "Aucun piège ici : cliquez la région d'un « DAS Legacy · Piège » ou un token piège.",
         "Type": {
           "door": "Porte",
           "light": "Lumière",
@@ -1394,7 +1397,7 @@
       "NewHint": "Une XP hors combat : défi, négociation, étape importante. Tous les personnages du groupe sont cochés.",
       "None": "Aucune rencontre notée. Elles apparaissent ici à la fin d'un combat ; « Nouvelle » en crée une à la main.",
       "Off": {
-        "das": "La gestion de l'XP est coupée dans DAS (réglages DAS, onglet XP).",
+        "das": "La gestion de l'XP est coupée dans DAS Legacy (réglages DAS Legacy, onglet XP).",
         "dnd5e": "L'XP est coupée dans dnd5e (montée de niveau sans XP) : rien n'est donné."
       },
       "CombatName": "Combat — {scene}, round {round}",
@@ -1413,11 +1416,12 @@
       "Given": "donnée",
       "Bonus": "Bonus (défi hors combat, étape)",
       "Reason": "Pourquoi (facultatif)",
-      "ChallengeHint": "Règle du DMG : un défi hors combat ou une étape vaut l'XP d'une rencontre de cette difficulté pour les personnages cochés.",
+      "ChallengeHint": "Pour un défi hors combat ou une étape, additionnez les seuils de PX de 2014 des personnages cochés selon leur niveau et la difficulté choisie.",
       "Challenge": {
-        "low": "Faible",
-        "moderate": "Modéré",
-        "high": "Élevé"
+        "easy": "Facile",
+        "medium": "Moyen",
+        "hard": "Difficile",
+        "deadly": "Mortel"
       },
       "Members": "Personnages",
       "NoMembers": "Aucun personnage.",
@@ -1479,8 +1483,8 @@
           "Party": "Tout le groupe"
         },
         "Manage": {
-          "Name": "Gérer l'XP avec DAS",
-          "Hint": "Coupé par défaut : DAS ne touche pas à l'XP (ni relevé de rencontre, ni fenêtre, ni bouton). Allumé : la fenêtre XP, ses raccourcis et les réglages ci-dessous. Rien ne se passe non plus si dnd5e monte de niveau sans XP."
+          "Name": "Gérer l'XP avec DAS Legacy",
+          "Hint": "Coupé par défaut : DAS Legacy ne touche pas à l'XP (ni relevé de rencontre, ni fenêtre, ni bouton). Allumé : la fenêtre XP, ses raccourcis et les réglages ci-dessous. Rien ne se passe non plus si dnd5e monte de niveau sans XP."
         },
         "Toolbar": {
           "Name": "Bouton XP dans la barre d'outils",
@@ -1609,17 +1613,20 @@
       "Nothing": "Rien à ranger.",
       "Op": "Dépôt de {who} dans {container}",
       "ForcedWhat": "{who} a rangé quelque chose dans {container}"
+    },
+    "Legacy": {
+      "Standby": "DAS Legacy Loot & Trade nécessite DAS Legacy Core 0.304.0 ou une version ultérieure, les règles Legacy (2014) et la désactivation de Midi-QOL."
     }
   },
   "TYPES": {
     "RegionBehavior": {
-      "darsh-loot.container": "DAS · Conteneur",
-      "darsh-loot.macro": "DAS · Macro au clic",
-      "darsh-loot.scene": "DAS · Vers une scène",
-      "darsh-loot.document": "DAS · Ouvrir un document",
-      "darsh-loot.trap": "DAS · Piège",
-      "darsh-loot.trapTrigger": "DAS · Déclencheur de piège",
-      "darsh-loot.mechanism": "DAS · Mécanisme"
+      "darsh-loot.container": "DAS Legacy · Conteneur",
+      "darsh-loot.macro": "DAS Legacy · Macro au clic",
+      "darsh-loot.scene": "DAS Legacy · Vers une scène",
+      "darsh-loot.document": "DAS Legacy · Ouvrir un document",
+      "darsh-loot.trap": "DAS Legacy · Piège",
+      "darsh-loot.trapTrigger": "DAS Legacy · Déclencheur de piège",
+      "darsh-loot.mechanism": "DAS Legacy · Mécanisme"
     }
   }
 }

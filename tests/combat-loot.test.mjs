@@ -1,7 +1,7 @@
 /**
  * 0.25.0 — looting during a combat (user's decision, 2026-12-06, Ceddy's report). The pure rules (core/combat-loot.mjs), then the
- * GM side of a take on the fake Foundry of tests/fake-foundry.mjs: the world setting `combatLoot`, the Utilize action spent through
- * the Core's turn budget (once per source and per turn, never for a ground pile), the forceable refusal, and the corpse kept for
+ * GM side of a take on the fake Foundry of tests/fake-foundry.mjs: the world setting `combatLoot`, the Use an Object action spent through
+ * the Core's turn budget (once per source and per turn, one free interaction for a ground pile), the forceable refusal, and the corpse kept for
  * the end-of-combat loot.
  */
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
@@ -11,7 +11,7 @@ import { isForceable } from "../module/scripts/core/force.mjs";
 import { endLootSwitch } from "../module/scripts/core/end-loot.mjs";
 
 installFakeFoundry();
-const { registerTake } = await import("../module/scripts/runtime/take.mjs");
+const { registerTake, objectCost, spendObject } = await import("../module/scripts/runtime/take.mjs");
 const { registerOperations } = await import("../module/scripts/runtime/operations.mjs");
 
 describe("the rules", () => {
@@ -25,10 +25,10 @@ describe("the rules", () => {
     expect(lootableInCombat("off", "corpse")).toBe(false);
   });
 
-  it("taking costs the action from a corpse or a chest, nothing from a ground pile, nothing for someone not fighting", () => {
+  it("taking costs the action from a corpse or a chest, an interaction from a ground pile, nothing for someone not fighting", () => {
     expect(takeCost({ mode: "action", kind: "corpse", fighting: true })).toBe("action");
     expect(takeCost({ mode: "action", kind: "container", fighting: true })).toBe("action");
-    expect(takeCost({ mode: "action", kind: "container", pile: true, fighting: true })).toBe(null);
+    expect(takeCost({ mode: "action", kind: "container", pile: true, fighting: true })).toBe("interaction");
     expect(takeCost({ mode: "action", kind: "corpse", fighting: false })).toBe(null);
     expect(takeCost({ mode: "free", kind: "corpse", fighting: true })).toBe(null);
   });
@@ -82,7 +82,7 @@ function fight({ looterFights=true }={}) {
   const takeOne = (force=false) => CONFIG.queries["darsh-loot.take"](
     { source: { kind: "corpse", uuid: corpse.uuid }, looter: looter.uuid, itemIds: ["fleches"], coins: false, quantities: { fleches: 1 },
       ...(force ? { force: true } : {}) }, { user: alice });
-  return { dead, pc, corpse, combat, take, takeOne };
+  return { dead, pc, corpse, combat, looter, take, takeOne };
 }
 
 beforeAll(() => registerTake());
@@ -108,7 +108,7 @@ afterEach(() => {
 });
 
 describe("taking from a corpse in combat", () => {
-  it("costs the Utilize action once per turn for this corpse", async () => {
+  it("costs the Use an Object action once per turn for this corpse", async () => {
     const { dead, pc, combat, takeOne } = fight();
     await takeOne();
     await takeOne();
@@ -166,5 +166,36 @@ describe("taking from a corpse in combat", () => {
     const { pc, takeOne } = fight();
     await takeOne();
     expect(pc.count("Flèche")).toBe(1);
+  });
+});
+
+describe("2014 object interactions", () => {
+  it("shares one free interaction per turn and never grants it outside the actor’s turn", async () => {
+    const { looter, combat } = fight();
+    const first = objectCost(looter, true);
+    expect(first.spend).toBe("interaction");
+    await spendObject(first);
+    expect(objectCost(looter, true).spend).toBe("action");
+    expect(budget.spent).toEqual([]);
+    combat.round++;
+    budget.issues = ["notYourTurn"];
+    expect(objectCost(looter, true).issue).toBe("notYourTurn");
+    budget.issues = ["noAction"];
+    expect(objectCost(looter, true).spend).toBe("interaction");
+  });
+  it("uses the bonus action for Fast Hands when the normal action is gone", async () => {
+    const { looter, pc } = fight();
+    const feat = { type: "feat", system: { identifier: "fast-hands", source: { rules: "2014" } } };
+    pc.items.set("feat", feat);
+    expect(objectCost(looter).spend).toBe("action");
+    const api = game.modules.get("dnd5e-combat").api;
+    api.budget.issues = (actor, cost) => cost === "action" ? ["noAction"] : [];
+    game.modules.get = () => ({ active: true, api });
+    const cost = objectCost(looter);
+    expect(cost.spend).toBe("bonus");
+    await spendObject(cost);
+    expect(budget.spent).toEqual(["Clerc:bonus"]);
+    feat.system.source.rules = "2024";
+    expect(objectCost(looter).issue).toBe("noAction");
   });
 });

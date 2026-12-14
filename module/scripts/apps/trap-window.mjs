@@ -2,7 +2,7 @@
  * La fenêtre du MJ quand un piège frappe en mode avancé (0.17.0, SPEC §3.12) : pas de jet automatique. Elle montre les créatures dans
  * la zone d'effet à ce moment ; pour chacune, le MJ choisit **Avantage / normal / Désavantage** selon le jeu de rôle des joueurs (à
  * sa sauvegarde ; pour un piège à jet d'attaque, la faveur se traduit sur le jet du piège contre elle), ou la retire. Il peut changer
- * de tranche de niveaux (pièges du DMG 2024), puis lance le piège, ou l'annule.
+ * de tranche de niveaux (pièges configuré), puis lance le piège, ou l'annule.
  *
  * Fenêtre seulement : ce qui se passe ensuite est l'affaire de l'appelant (runtime/traps.mjs).
  */

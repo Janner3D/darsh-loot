@@ -7,7 +7,7 @@ import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 import { installFakeFoundry, FakeActor, FakeCollection, documents, faults, chat, settings, tick } from "./fake-foundry.mjs";
 
 installFakeFoundry();
-const { operation, inTurn, setOperationSinks } = await import("../module/scripts/adapter/ledger.mjs");
+const { operation, inTurn } = await import("../module/scripts/adapter/ledger.mjs");
 const { transfer } = await import("../module/scripts/adapter/dnd5e.mjs");
 const { moveItem } = await import("../module/scripts/adapter/drop.mjs");
 const { rollTreasure, rollContainer } = await import("../module/scripts/adapter/treasure.mjs");
@@ -254,7 +254,7 @@ describe("defects 3 and 6 — raising a corpse", () => {
     tokens.set("c1", corpse);
     documents.set(corpse.uuid, corpse);
     const undead = [];
-    game.packs = { get: id => ((id === "dnd5e.actors24") ? { index: { has: () => true }, getDocument: async () => ({ name: "Squelette" }) } : null) };
+    game.packs = { get: id => ((id === "dnd5e.monsters") ? { index: { has: () => true }, getDocument: async () => ({ name: "Squelette" }) } : null) };
     game.actors.fromCompendium = source => ({ name: source.name, type: "npc" });
     game.folders = Object.assign([{ type: "Actor", id: "f", getFlag: () => true }], {});
     globalThis.Actor.implementation = { create: async data => {

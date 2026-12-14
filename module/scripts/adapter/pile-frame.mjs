@@ -49,7 +49,7 @@ export function framedTexture(texture, style, key) {
   try {
     const f = texture.frame;
     ctx.drawImage(source, f.x, f.y, f.width, f.height, 0, 0, w, h);
-  } catch(err) {
+  } catch {
     ctx.restore();
     return null;
   }

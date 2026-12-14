@@ -10,6 +10,7 @@ function dieFaces(formula) {
 describe("tables génériques de conteneurs", () => {
   it("des clés uniques", () => {
     const keys = GENERIC_TABLES.map(t => t.key);
+    for ( const t of GENERIC_TABLES ) for ( const [, , id] of t.results ) if ( id ) expect(id).not.toMatch(/^(phb|dmg)/);
     expect(new Set(keys).size).toBe(keys.length);
   });
   for ( const table of GENERIC_TABLES ) {

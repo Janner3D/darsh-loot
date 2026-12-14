@@ -1,3 +1,4 @@
+import { includesToken } from "../core/combat-loot.mjs";
 /**
  * XP rewards (lot 2, 2026-11-27) — when XP is given, by whom, and what the table sees.
  *
@@ -167,7 +168,7 @@ function onCombatEnd({ combat, defeated }={}) {
 
 /** The started combat a token takes part in, or null. */
 function combatOf(token) {
-  return game.combats?.find(c => c.started && c.combatants.some(cb => (cb.tokenId === token.id) && (cb.sceneId === token.parent?.id))) ?? null;
+  return game.combats?.find(c => c.started && includesToken(c, token)) ?? null;
 }
 
 /** « Per kill »: a hostile creature of a running combat was just defeated (Core `creatureDefeated`) — its XP given now, never twice. */

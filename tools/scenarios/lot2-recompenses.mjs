@@ -16,7 +16,6 @@
  *
  * Run with the Core's runner (on the bench: `npm run banc:passe -- "<this path>"`).
  */
-const MODULE = "darsh-loot";
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export default {

@@ -16,7 +16,6 @@
  * Run with the Core's runner: `node tools/scenario.mjs "../Foundry dnd5e butin et commerce/tools/scenarios/joueur-interactions.mjs"`
  * (on the bench: `npm run banc:passe -- "<that path>"`).
  */
-const MODULE = "darsh-loot";
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export default {

@@ -79,10 +79,12 @@ describe("splitXP — house options", () => {
 });
 
 describe("DMG budgets, defeat, records, level-up", () => {
-  it("a challenge is worth the XP budget per character of the party's level × the characters", () => {
-    expect(challengeXP([3, 3, 3, 3], "moderate", BUDGET)).toBe(900);
-    expect(challengeXP([1, 2], "high", BUDGET)).toBe(400);   // average 1.5 → level 2 → 200 × 2
-    expect(challengeXP([], "low", BUDGET)).toBe(0);
+  it("challenge XP sums each recipient's 2014 threshold", () => {
+    expect(challengeXP([3, 3, 3, 3], "medium")).toBe(600);
+    expect(challengeXP([1, 2], "hard")).toBe(225);
+    expect(challengeXP([1, 5, 20], "deadly")).toBe(13900);
+    expect(challengeXP([0, 4], "easy")).toBe(150);
+    expect(challengeXP([], "easy")).toBe(0);
   });
   it("defeated = dead, marked defeated, or out of hit points", () => {
     expect(isDefeated({ dead: true })).toBe(true);

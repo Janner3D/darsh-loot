@@ -125,7 +125,7 @@ export function decorateSection(fieldset, section) {
 
 /**
  * 0.17.2 (demande de l'utilisateur) : le champ « Activité » d'un piège devient une liste — « Selon le niveau des cibles » (vide, la
- * tranche du DMG 2024 choisie au déclenchement, runtime/traps.mjs `activityOf`), puis les activités de l'acteur piège par leur nom,
+ * tranche configuré choisie au déclenchement, runtime/traps.mjs `activityOf`), puis les activités de l'acteur piège par leur nom,
  * au lieu d'un identifiant à taper. Un identifiant gardé qui ne correspond plus à rien reste proposé, marqué introuvable.
  * @param {HTMLElement} root
  * @param {{ activity: string, actor?: string|null, fixed?: Actor|null }} names  `activity` : nom du champ ; `actor` : nom du champ de

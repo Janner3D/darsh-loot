@@ -7,7 +7,7 @@
  * (exposé, pas à vendre), `base` (quantité de référence du stock fixe), `rolled` (tiré sur table), `bought` (racheté à
  * un joueur).
  */
-import { MODULE_ID } from "../shared.mjs";
+import { MODULE_ID, loc } from "../shared.mjs";
 import { COINS, canLeaveOwner, PHYSICAL_TYPES } from "../core/loot.mjs";
 import {
   normalizeMerchant, toCp, modifiersFor, buyPrice, sellPrice, goodsOf, wares, stolenVerdict, worstVerdict, settle, cleanCart,
@@ -15,7 +15,6 @@ import {
 } from "../core/shop.mjs";
 import { drawItems } from "./treasure.mjs";
 import { moveItemNow } from "./drop.mjs";
-import { loc } from "../shared.mjs";
 
 /** La configuration (normalisée) du marchand que serait cet acteur. */
 export const merchantOf = actor => normalizeMerchant(actor?.getFlag(MODULE_ID, "merchant"));

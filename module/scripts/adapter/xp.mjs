@@ -9,7 +9,7 @@
  * character at a time inside an operation (adapter/ledger.mjs): a write that fails puts back what was already given.
  */
 import { MODULE_ID, loc, setting } from "../shared.mjs";
-import { splitXP, levelSpan, pendingXP, recipientsOf, alliesOf, pruneRecords, canLevelUp, isDefeated, challengeXP } from "../core/xp.mjs";
+import { splitXP, levelSpan, pendingXP, recipientsOf, alliesOf, pruneRecords, canLevelUp, isDefeated, challengeXP, XP_THRESHOLDS } from "../core/xp.mjs";
 import { operation } from "./ledger.mjs";
 import { isLive, endLootSwitch } from "../core/end-loot.mjs";
 import { primaryPartyCharacters } from "./party.mjs";
@@ -34,9 +34,9 @@ export const xpEnabled = () => !xpOffReason();
 /** The text saying why XP is off (`DLO.Rewards.Off.das` / `.dnd5e`). */
 export const xpOffText = reason => loc(`Rewards.Off.${reason}`);
 
-/** dnd5e's tables: XP per level, and the XP budget per character by level and difficulty. */
+/** Native advancement XP and the separate 2014 encounter thresholds. */
 export function xpTables() {
-  return { levels: CONFIG.DND5E?.CHARACTER_EXP_LEVELS ?? [], budget: CONFIG.DND5E?.ENCOUNTER_DIFFICULTY ?? [] };
+  return { levels: CONFIG.DND5E?.CHARACTER_EXP_LEVELS ?? [], budget: XP_THRESHOLDS };
 }
 
 /* -------------------------------------------- */

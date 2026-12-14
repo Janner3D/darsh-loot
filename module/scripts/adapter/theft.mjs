@@ -95,7 +95,12 @@ export function pocketView(actor, thiefId) {
 export async function stealDC(actor, itemId) {
   const prc = actor.system.skills?.prc ?? {};
   let perception = prc.passive ?? 10;
-  if ( isAlert(actor) ) perception = (await new Roll(`1d20 + ${Number(prc.total) || 0}`).evaluate({ allowInteractive: false })).total;
+  if ( isAlert(actor) ) {
+    // An alert victim actively contests the theft. A tie leaves the item with its owner.
+    const rolls = await actor.rollSkill({ skill: "prc", ability: "wis" }, { configure: false }, { create: false });
+    if ( !Number.isFinite(rolls?.[0]?.total) ) return null;
+    perception = rolls[0].total + 1;
+  }
   if ( itemId === "coins" ) {
     return theftDC({ perception, value: purseInGp(actor.system.currency, conversions()), weight: 0 });
   }

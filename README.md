@@ -1,27 +1,22 @@
-# DAS · Loot & Trade (`darsh-loot`)
+# DAS Legacy Loot & Trade (2014)
 
-**[Website](https://darshyne.github.io)** · **[Discord](https://discord.gg/PDSq8dYdTP)** (questions, bugs, ideas)
-
-> **Beta.** Darshyne's Automation Suite is still in beta: not every spell and feature is covered yet, and things may change
-> between versions. If something doesn't behave as it should, tell us on [Discord](https://discord.gg/PDSq8dYdTP) or
-> [open an issue](https://github.com/Darshyne/darsh-loot/issues).
+Local candidate 0.28.0 based on [Darshyne's Loot & Trade](https://github.com/Darshyne/darsh-loot). This fork uses the original module ID to preserve your existing settings and references. See [edition details and test notes](docs/legacy-2014.md).
 
 Part of **Darshyne's Automation Suite (DAS)**. Loot and trade for **Foundry VTT V14** and **dnd5e 6.x**. Its windows wear the dnd5e system's own look and follow
 each user's light or dark theme. It brings:
 
-- **lootable corpses**, in combat too (taking from a body or a chest costs the Utilize action by default, a world setting), with treasure rolled on the first search according to the creature's CR
-  and treasure theme;
+- **lootable corpses**, in combat too (taking from a body or a chest costs the Use an Object action by default, a world setting), with treasure rolled on the first search according to the creature's 2014 CR band;
 - **containers**: a "Container" region behavior, contents rolled from a table or from a treasure hoard by CR
   band, locks (key, thieves' tools or GM), hover cursor;
 - **traps**: a "DAS · Trap" region behavior set on the trap's **effect area**, which names its **trigger** (a pressure
   plate elsewhere, or the area itself) and its **source** (a region or a tile: the holes in the wall), both picked on
   the map; and **trapped containers and doors** (set in the container's behavior or the door's wall configuration)
   that go off when opened and / or when picking the lock fails, on whoever opens them or on a remote effect area. The
-  trap actor's activity (DMG 2024 traps work as they are) is resolved by the engine. Trigger and source are each
+  trap actor's activity is resolved by the engine. Trigger and source are each
   hidden until found (passive Perception, in line of sight, or "Search the surroundings"), with their own DC; a found
   trigger is drawn in red and avoided by the engine's pathfinding, a found source in red with the effect area in
-  orange; either can be disarmed with thieves' tools. A trap can also be an **actor**: the DMG 2024 traps (NPCs of
-  creature type "Trap") or any NPC ticked as a trap on its token. Its placed token is the trap, hidden until found and
+  orange; either can be disarmed with thieves' tools. A trap can also be an **actor**: NPCs of
+  creature type "Trap" or any NPC ticked as a trap on its token. Its placed token is the trap, hidden until found and
   ignored by the engine as a creature; it goes off when a creature walks onto its squares (or onto a trigger picked
   elsewhere), so traps can be kept in a compendium, listed next to monsters and treasure, and dropped from a journal. A minimum creature size sets them off (Small by default: a rat
   walks over the plate). **Advanced trap mode** (world setting, on by default): out of combat, a trap pauses the game
@@ -42,7 +37,7 @@ each user's light or dark theme. It brings:
   it; an item or coins dragged onto another character's token are handed over at once (a setting asks the receiver
   first, or turns giving off); coins dragged from the sheet onto the map are dropped on the ground. When a character is too far away, the player is
   told why and may do it anyway: the GM is then informed;
-- **pickpocketing** (right-click an NPC → "Pickpocket", with your character selected; Sleight of Hand against passive Perception),
+- **pickpocketing** (right-click an NPC → "Pickpocket", with your character selected; Sleight of Hand against Perception),
   stolen items are flagged; a setting turns it off or asks for the GM's approval, and the GM's NPCs can steal from characters too
   (hidden roll, secret success, failure seen by the whole table);
 - **necromancy**: a dead humanoid becomes a controlled skeleton or zombie;
@@ -52,39 +47,16 @@ each user's light or dark theme. It brings:
   coefficient per character; what does not divide goes to the primary party's XP pool). A setting gives it automatically, at
   each creature defeated, or only when the GM opens the window (tokens toolbar — a setting hides it —, Group sheet, right-click on a
   character, macro).
-  A bonus for a noncombat challenge or a milestone uses the DMG's encounter budgets. Everyone sees "+XP" over the characters.
+  A bonus for a noncombat challenge or a milestone uses the 2014 encounter thresholds. Everyone sees "+XP" over the characters.
   Silent when dnd5e levels up without XP.
-
-It **requires the [`dnd5e-combat`](https://github.com/Darshyne/dnd5e-combat) engine**, called only through its
-public API, and replaces Item Piles (declared as a conflict). Treasure data comes from the dnd5e system and the
-installed compendiums: no book text is shipped.
-
-## Reporting a bug
-
-DAS · Core has a built-in bug report. Right after the problem, before reloading: *Game Settings* tab → **DAS Settings** →
-*General* → **DAS bug report** → *Open the report* (or right-click a token → **Bug report…**). It gathers your Foundry,
-dnd5e and DAS versions, your active modules, the errors DAS recorded (on the active GM, the players' too) and the engine's
-latest actions. Player names become roles and the world name is hidden; nothing leaves your computer until you click.
-
-Then [open a bug report](https://github.com/Darshyne/darsh-loot/issues/new?template=bug-report.yml): say what happens, what you
-expected and how to make it happen again, and paste the report (**Copy** in its window). The window's **Open on GitHub**
-button also opens a new issue with the report already in it. Never paste text from a book: this tracker is public.
-
-Questions are welcome on [Discord](https://discord.gg/PDSq8dYdTP); a bug reported there is copied here, so GitHub stays the
-one list to follow.
 
 ## Installation
 
-In Foundry (or on The Forge), *Install Module* → paste the manifest URL:
+1. Back up your world. Use Foundry 14, dnd5e 6.x and [DAS Legacy Core](https://github.com/Janner3D/dnd5e-combat/releases/latest/download/module.json) 0.304.0. Select Legacy rules and disable Midi-QOL, Item Piles and its dnd5e add-on. [Legacy Combat UI](https://github.com/Janner3D/darsh-dnd-ui/releases/latest/download/module.json) is optional.
+2. With Foundry stopped, extract the local ZIP into an empty `Data/modules/darsh-loot` folder with `module.json` at its root. The manifest reserves future release URLs. This candidate is distributed locally.
+3. Start the test world and enable the module. Only one edition of each module can be installed.
 
-```
-https://github.com/Darshyne/darsh-loot/releases/latest/download/module.json
-```
-
-From source: the Foundry module is the `module/` subfolder, to copy or link into `Data/modules/darsh-loot`.
-Compendiums are not versioned: run `npm install` then `npm run packs`, with Foundry closed. Tests: `npm test`.
-
-Under active development.
+From source, run `npm ci` and `npm run packs` before copying the contents of `module/`. Set DAS_CORE to the matching Legacy Core checkout and run `npm test` and `npm run lint`.
 
 ## Translations
 

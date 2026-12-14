@@ -61,7 +61,7 @@ export function trapHandle(doc) {
 const tokenTrapRaw = token => token.getFlag(MODULE_ID, "trap") ?? {};
 
 /**
- * Un acteur piège : un PNJ de type de créature « Trap » (les pièges du DMG 2024), ou dont le token prototype porte un piège coché. Son
+ * Un acteur piège : un PNJ de type de créature « Trap » (les pièges configuré), ou dont le token prototype porte un piège coché. Son
  * token posé est un piège ; décoché sur le token, il n'en est plus un.
  */
 export function isTrapActor(actor) {

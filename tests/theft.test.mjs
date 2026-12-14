@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { valueBonus, weightBonus, theftDC, difficultyOf, priceInGp, purseInGp, stolenFlag } from "../module/scripts/core/theft.mjs";
+import { valueBonus, weightBonus, theftDC, difficultyOf, priceInGp, purseInGp, stolenFlag, pickpocketMode, stealMenuState, purseHandful, pickRandom, nextStolenMark } from "../module/scripts/core/theft.mjs";
 
 describe("majorations", () => {
   it("valeur", () => {
@@ -53,7 +53,6 @@ describe("valeurs", () => {
   });
 });
 
-import { pickpocketMode, stealMenuState, purseHandful, pickRandom, nextStolenMark } from "../module/scripts/core/theft.mjs";
 
 describe("réglage du vol à la tire (issue #5)", () => {
   it("mode : une valeur inconnue vaut « activé »", () => {
@@ -96,4 +95,22 @@ describe("vol par un PNJ (issue #5)", () => {
     expect(nextStolenMark(mine, thief, "Actor.autre")).toEqual(thief);
     expect(nextStolenMark(null, null, "Actor.clerc")).toBeNull();
   });
+});
+
+it("uses a native Wisdom check and protects the victim on an active tie", async () => {
+  const { installFakeFoundry } = await import("./fake-foundry.mjs");
+  installFakeFoundry();
+  const { stealDC } = await import("../module/scripts/adapter/theft.mjs");
+  const actor = {
+    getFlag: () => true, system: { skills: { prc: { passive: 12 } } },
+    items: new Map([["p", { type: "loot", system: { weight: { value: 0 }, quantity: 1 } }]]),
+    rollSkill: async (data, dialog, message) => {
+      expect(data).toEqual({ skill: "prc", ability: "wis" });
+      expect(message.create).toBe(false);
+      return [{ total: 14 }];
+    }
+  };
+  expect(await stealDC(actor, "p")).toBe(15);
+  actor.getFlag = () => false;
+  expect(await stealDC(actor, "p")).toBe(12);
 });
