@@ -87,3 +87,13 @@ affiliated with, nor endorsed by, Wizards of the Coast.
 ## Treasure sources and turn costs
 
 Core 0.305.0 shares the 2014 object interaction across Loot, doors and Combat UI equipment sets. The GM can configure additional item compendiums and opt into equivalent treasure. See the [setup and integration guide](docs/legacy-2014.md).
+
+## Cross-module regression tests
+
+[View GitHub Actions runs](https://github.com/Janner3D/darsh-loot/actions/workflows/tests.yml?query=branch%3Acodex%2F2014-rules)
+
+Every push to `codex/2014-rules` and every pull request using this workflow runs the Core, Combat UI and Loot & Trade suites on Ubuntu with Node 22. The triggering repository uses the event commit (the proposed merge for a pull request). Both companions use their latest `codex/2014-rules` commits. Check the run summary for the three exact revisions.
+
+To repeat the checks manually, select **Tests** in GitHub Actions, choose **Run workflow** and select **codex/2014-rules**. From GitHub CLI use `gh workflow run tests.yml --repo Janner3D/darsh-loot --ref codex/2014-rules`.
+
+The runner installs locked dependencies, runs Vitest and ESLint in each repository, checks Core's generated reference and tests the companion contracts against that checkout. Release testing still needs an isolated Foundry installation for multiplayer, licensed content and the installed dnd5e stylesheet. This workflow has read-only repository access and does not publish releases.
