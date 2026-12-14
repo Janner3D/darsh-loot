@@ -519,6 +519,13 @@ async function sounds(b) {
 async function search(b) {
   const searcher = await b.token(await testCharacter(b), 1, 1);
   const seconds = Number(setting("searchDuration")) || 0;
+  // Measure a server write on this disposable actor. The search timer runs
+  // between announcement and roll. Completion also awaits the cooldown and
+  // feedback, plus two more writes (discovery and whisper) on success.
+  const sent = performance.now();
+  await searcher.actor.setFlag(MODULE_ID, "selftestPing", true);
+  const rtt = Math.min(0.5, (performance.now() - sent) / 1000);
+  const onTime = (elapsed, writes) => elapsed >= seconds - 0.1 && elapsed < seconds + 1.5 + writes * rtt;
   const rollsOf = since => messagesAfter(since, m => m.rolls?.length && (m.speaker?.actor === searcher.actor.id));
   // Rien de caché autour : un jet quand même, et le verdict à la fin de la durée.
   let since = Date.now();
@@ -526,7 +533,7 @@ async function search(b) {
   let took = (Date.now() - since) / 1000;
   b.expect(rollsOf(since).length >= 1, `rien à trouver : un jet quand même (${rollsOf(since).length})`);
   b.expect(r && !r.found, "rien à trouver : « rien de spécial »");
-  b.expect(Math.abs(took - seconds) < 1.5, `verdict à la fin de la durée : ${took.toFixed(1)} s pour ${seconds} s`);
+  b.expect(onTime(took, 4), `verdict à la fin de la durée : ${took.toFixed(1)} s pour ${seconds} s`);
   // Une cachette DD 1 à portée : trouvée, dans le même temps.
   await searcher.actor.unsetFlag(MODULE_ID, "lastSearch");
   const region = await b.region({ name: "Essai cachette", shapes: [b.rect(3, 1, 1, 1)],
@@ -536,7 +543,7 @@ async function search(b) {
   took = (Date.now() - since) / 1000;
   b.expect(r?.found === 1, `une cachette DD 1 à portée : trouvée (${r?.found ?? "?"})`);
   b.expect(region.behaviors.contents[0].system.hidden.found === true, "et marquée trouvée");
-  b.expect(Math.abs(took - seconds) < 1.5, `même temps avec quelque chose à trouver : ${took.toFixed(1)} s pour ${seconds} s`);
+  b.expect(onTime(took, 6), `même temps avec quelque chose à trouver : ${took.toFixed(1)} s pour ${seconds} s`);
   await searcher.actor.unsetFlag(MODULE_ID, "lastSearch");
 }
 
@@ -550,9 +557,16 @@ async function groupContainer(b) {
   const engine = engineTestApi();
   const menu = await engine?.mcp?.menu?.({ tokenId: looter.id, targetId: token.id });
   if ( menu ) b.expect(menu.labels.some(l => /conteneur|container/i.test(l)), `menu du MJ sur le token Groupe : ${menu.labels.join(" | ")}`);
-  const tm = token.object?.mesh;
-  // Position dans le repère de la scène (l'écran peut défiler entre deux mesures).
+  // Token creation can resolve before PIXI applies its first transform.
+  // Compare the actual rendered token and tile in scene coordinates.
   const at = m => canvas.stage.toLocal(m.getGlobalPosition());
+  const tm = await until(() => {
+    const mesh = token.object?.mesh;
+    if ( !mesh?.width ) return false;
+    const point = at(mesh);
+    return Math.abs(point.x - token.x - b.G) <= 1 && Math.abs(point.y - token.y - b.G / 2) <= 1 && mesh;
+  }, 4000, 50);
+  b.expect(!!tm, "group token rendered at its scene position before conversion");
   const drawn = tm ? { w: Math.round(tm.width), h: Math.round(tm.height), x: Math.round(at(tm).x), y: Math.round(at(tm).y) } : null;
   const region = await convertGroupToken(token);
   if ( region ) b.created.Region.push(region.id);
