@@ -1,37 +1,77 @@
-# Lance les tests (`npm test`, Vitest) à chaque push sur main et à chaque pull request.
-# Le résultat s'affiche à côté de chaque commit sur GitHub et alimente le badge « Tests » du README.
-name: Tests
-
+name: DAS Legacy regression
 on:
   push:
-    branches: [main]
+    branches: [main, codex/2014-rules]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: legacy-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  tests:
+  regression:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DAS_CORE: ${{ github.workspace }}/dnd5e-combat
     steps:
       - uses: actions/checkout@v4
-
-      # Le contrat avec le moteur (tests/core-contract.test.mjs) lit docs/reference/surface.json de dnd5e-combat :
-      # on ne récupère que ce dossier (les tests du moteur ne doivent pas tourner ici).
+        with:
+          repository: Janner3D/dnd5e-combat
+          ref: ${{ github.event.repository.name == 'dnd5e-combat' && github.sha || 'codex/2014-rules' }}
+          path: dnd5e-combat
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: Darshyne/dnd5e-combat
-          path: core
-          sparse-checkout: docs/reference
-
+          repository: Janner3D/darsh-dnd-ui
+          ref: ${{ github.event.repository.name == 'darsh-dnd-ui' && github.sha || 'codex/2014-rules' }}
+          path: darsh-dnd-ui
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Janner3D/darsh-loot
+          ref: ${{ github.event.repository.name == 'darsh-loot' && github.sha || 'codex/2014-rules' }}
+          path: darsh-loot
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      - run: npm ci
-
-      - run: npm test
+          cache-dependency-path: '*/package-lock.json'
+      - name: Verify tested revisions
+        run: |
+          for module in dnd5e-combat darsh-dnd-ui darsh-loot; do
+            revision=$(git -C "$module" rev-parse HEAD)
+            echo "- $module @ $revision" >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$module" == "$TRIGGER_REPO" ]]; then
+              test "$revision" = "$GITHUB_SHA"
+            fi
+          done
         env:
-          DAS_CORE: ${{ github.workspace }}/core
+          TRIGGER_REPO: ${{ github.event.repository.name }}
+      - name: Core regression
+        if: ${{ !cancelled() }}
+        working-directory: dnd5e-combat
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run lint
+          node tools/reference.mjs --check
+      - name: Combat UI regression
+        if: ${{ !cancelled() }}
+        working-directory: darsh-dnd-ui
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run lint
+      - name: Loot and Trade regression
+        if: ${{ !cancelled() }}
+        working-directory: darsh-loot
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run lint
