@@ -49,6 +49,12 @@ jobs:
           ref: ${{ github.event.repository.name == 'darsh-animations' && github.sha || 'codex/2014-rules' }}
           path: darsh-animations
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Janner3D/darsh-homebrew
+          ref: ${{ github.event.repository.name == 'darsh-homebrew' && github.sha || 'codex/2014-rules' }}
+          path: darsh-homebrew
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -56,7 +62,7 @@ jobs:
           cache-dependency-path: '*/package-lock.json'
       - name: Verify tested revisions
         run: |
-          for module in dnd5e-combat darsh-dnd-ui darsh-loot dnd5e-lumiere darsh-animations; do
+          for module in dnd5e-combat darsh-dnd-ui darsh-loot dnd5e-lumiere darsh-animations darsh-homebrew; do
             revision=$(git -C "$module" rev-parse HEAD)
             echo "- $module @ $revision" >> "$GITHUB_STEP_SUMMARY"
             if [[ "$module" == "$TRIGGER_REPO" ]]; then
@@ -97,6 +103,13 @@ jobs:
       - name: Animations regression
         if: ${{ !cancelled() }}
         working-directory: darsh-animations
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run lint
+      - name: Homebrew regression
+        if: ${{ !cancelled() }}
+        working-directory: darsh-homebrew
         run: |
           npm ci --no-audit --no-fund
           npm test

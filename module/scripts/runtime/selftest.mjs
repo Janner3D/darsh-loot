@@ -1215,12 +1215,13 @@ async function partialTake(b) {
   if ( field ) {
     field.value = "2";
     field.closest("form").querySelector('button[data-action="ok"]').click();
-    await until(() => at(looter, "Test darts") === 2, 4000);
+    // The destination update can arrive before the source reduction on a remote connection.
+    await until(() => at(looter, "Test darts") === 2 && at(corpse, "Test darts") === 4, 8000);
   }
   b.expect(at(corpse, "Test darts") === 4 && at(looter, "Test darts") === 2, `2 chosen: 4 darts stay (${at(corpse, "Test darts")} / ${at(looter, "Test darts")})`);
   await until(() => !!slot(), 3000);
   slot()?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, shiftKey: true }));
-  await until(() => at(corpse, "Test darts") === 0, 4000);
+  await until(() => at(corpse, "Test darts") === 0 && at(looter, "Test darts") === 6, 8000);
   b.expect(at(corpse, "Test darts") === 0 && at(looter, "Test darts") === 6, `Shift+click takes the rest at once (${at(corpse, "Test darts")} / ${at(looter, "Test darts")})`);
   await closeNew(before);
 }
